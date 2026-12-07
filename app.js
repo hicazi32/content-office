@@ -302,7 +302,9 @@ function layoutPlates() {
     const a = AGENTS[el.dataset.key];
     let z = a.big ? 152 : 108;
     if (a.plateUp) z += 30;
-    const [sx, sy] = worldToScreen(a.x, a.y, z);
+    const ax = a.big ? a.x - 85 : a.x;
+    const ay = a.big ? a.y + 10 : a.y;
+    const [sx, sy] = worldToScreen(ax, ay, z);
     el.style.transform = `translate(-50%,-100%) translate(${sx}px,${sy}px)`;
   });
 }
