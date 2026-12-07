@@ -1,4 +1,4 @@
-/* مكتب فريق المحتوى — isometric voxel office, no dependencies */
+/* فريق حسن — isometric voxel office, no dependencies */
 'use strict';
 
 const COS = 0.8660254, SIN = 0.5;
@@ -24,7 +24,8 @@ const AGENTS = {
   trends:     { name: 'وكيل الترندات',  en: 'Trends agent',     color: '#f59e0b', skin: '#e8b98a', hair: '#3b2d20', x: 95,  y: 110, rot: 0 },
   analysis:   { name: 'وكيل التحليل',   en: 'Analysis agent',   color: '#22d3ee', skin: '#c98d5f', hair: '#141210', x: 300, y: 110, rot: 0, plateUp: 1 },
   creative:   { name: 'وكيل الإبداع',   en: 'Creative agent',   color: '#a78bfa', skin: '#8a5a3b', hair: '#0f0c09', x: 505, y: 110, rot: 0 },
-  production: { name: 'وكيل الإنتاج',   en: 'Production agent', color: '#34d399', skin: '#d9a06b', hair: '#4a3220', x: 95,  y: 310, rot: 180 },
+  montage:    { name: 'وكيل المونتاج',   en: 'Editing agent',    color: '#34d399', skin: '#d9a06b', hair: '#4a3220', x: 95,  y: 310, rot: 180 },
+  direction:  { name: 'وكيل الإخراج الفني', en: 'Art direction agent', color: '#818cf8', skin: '#c98d5f', hair: '#241a12', x: 230, y: 455, rot: 0, plateUp: 1 },
   quality:    { name: 'وكيل الجودة',    en: 'Quality agent',    color: '#f472b6', skin: '#e8b98a', hair: '#101010', x: 300, y: 310, rot: 180, plateUp: 1 },
   publishing: { name: 'وكيل النشر',     en: 'Publishing agent', color: '#fb7185', skin: '#b47a4e', hair: '#33241a', x: 505, y: 310, rot: 180 },
   manager:    { name: 'المدير العام',    en: 'General manager',  color: '#ffd75e', skin: '#e0a878', hair: '#1c1c22', x: 440, y: 430, rot: 0, big: true },
@@ -36,10 +37,11 @@ const FALLBACK_STATUS = {
     trends:     { state: 'active', task: 'مسح الترندات اليومي', last_output: 'تقرير ترندات جاهز لدى المدير', updated_at: '2026-12-07T13:30:00+03:00' },
     analysis:   { state: 'idle', task: 'بانتظار نتائج أول منشور', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
     creative:   { state: 'idle', task: 'بانتظار أول بريف', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    production: { state: 'idle', task: 'بانتظار أول سكربت', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
+    montage:    { state: 'idle', task: 'بانتظار أول سكربت', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
+    direction:  { state: 'idle', task: 'بانتظار أول بريف إخراج', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
     quality:    { state: 'idle', task: 'بانتظار أول مسودة', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
     publishing: { state: 'idle', task: 'بانتظار اعتماد المنشور الأول', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    manager:    { state: 'active', task: 'متابعة سير العمل', last_output: 'تم تشكيل الفريق: ٦ وكلاء + مدير', updated_at: '2026-12-07T13:30:00+03:00' },
+    manager:    { state: 'active', task: 'متابعة سير العمل', last_output: 'تم تشكيل الفريق: ٧ وكلاء + مدير', updated_at: '2026-12-07T13:30:00+03:00' },
   },
 };
 
