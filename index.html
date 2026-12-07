@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مكتب فريق المحتوى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="hud">
+  <div class="hud-right">
+    <h1>مكتب فريق المحتوى</h1>
+    <div class="sub" id="hud-sub">جارِ الاتصال…</div>
+  </div>
+  <div class="hud-left">
+    <div class="live-pill"><span class="live-dot"></span><span id="active-count">٠</span> نشط</div>
+    <div class="clock" id="clock"></div>
+  </div>
+</header>
+
+<main id="stage">
+  <div class="scene-wrap">
+    <svg id="scene" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="plates"></div>
+    <div id="toast" class="hidden"></div>
+  </div>
+  <div id="feed">
+    <div class="feed-title">آخر النتائج</div>
+    <div class="feed-clip"><div class="feed-track" id="feed-track"></div></div>
+  </div>
+</main>
+
+<footer id="hint">اضغط على أي مكتب لعرض تفاصيل الوكيل</footer>
+
+<div id="sheet-overlay" class="hidden"></div>
+<div id="sheet" class="hidden">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-role" id="sheet-role"></div>
+      <div class="sheet-key" id="sheet-key"></div>
+    </div>
+    <span class="state-pill" id="sheet-state"></span>
+  </div>
+  <div class="sheet-row">
+    <div class="sheet-label">المهمة الحالية</div>
+    <div class="sheet-value" id="sheet-task"></div>
+  </div>
+  <div class="sheet-row">
+    <div class="sheet-label">آخر نتيجة</div>
+    <div class="sheet-value" id="sheet-output"></div>
+  </div>
+  <div class="sheet-row">
+    <div class="sheet-label">آخر تحديث</div>
+    <div class="sheet-value" id="sheet-updated"></div>
+  </div>
+  <button id="sheet-close">إغلاق</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
