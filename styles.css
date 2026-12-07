@@ -124,6 +124,8 @@ body{
 @keyframes tb{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
 .rack-led{animation:blink 1.1s infinite}
 .rack-led.d2{animation-delay:.35s}.rack-led.d3{animation-delay:.7s}
+.lampglow{fill:#ffd9a0;opacity:.10}
+.pendantglow{opacity:.055}
 .neon-sign text:first-child{animation:signFlicker 7s infinite}
 @keyframes signFlicker{0%,93%,96%,100%{opacity:1}94.5%{opacity:.55}}
 .unit{cursor:pointer}
