@@ -101,10 +101,20 @@ body{
 .unit.active .glowspill{opacity:.16}
 .unit.active .char{animation:bob 1.7s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
-.armL,.armR{transform-box:fill-box;transform-origin:50% 0%}
-.unit.active .armL{animation:typeA .32s ease-in-out infinite alternate}
-.unit.active .armR{animation:typeA .32s .16s ease-in-out infinite alternate}
-@keyframes typeA{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+.armL,.armR{transform-box:fill-box}
+.unit.active .armL{animation:tapL .34s ease-in-out infinite}
+.unit.active .armR{animation:tapR .34s ease-in-out infinite}
+@keyframes tapL{0%,100%{transform:translateY(-.4px)}50%{transform:translateY(2.4px)}}
+@keyframes tapR{0%,100%{transform:translateY(2.4px)}50%{transform:translateY(-.4px)}}
+.unit[data-key="manager"] .armL,.unit[data-key="manager"] .armR{animation-delay:.13s}
+.unit[data-key="trends"] .armL,.unit[data-key="trends"] .armR{animation-delay:.07s}
+.unit[data-key="montage"] .armL,.unit[data-key="montage"] .armR{animation-delay:.21s}
+.unit[data-key="creative"] .armL,.unit[data-key="creative"] .armR{animation-delay:.17s}
+.unit[data-key="quality"] .armL,.unit[data-key="quality"] .armR{animation-delay:.05s}
+.unit[data-key="publishing"] .armL,.unit[data-key="publishing"] .armR{animation-delay:.25s}
+.unit:not(.active) .char{animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-.7px)}}
+.unit.active .cursor{animation:blink .85s steps(1,end) infinite}
 .typing{opacity:0;transition:opacity .4s}
 .unit.active .typing{opacity:1}
 .typing circle{fill:var(--ac)}
