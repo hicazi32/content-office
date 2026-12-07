@@ -111,6 +111,9 @@ function deskUnit(a) {
     monSVG += lbox(a.x, a.y, a.rot, mx + mw/2 - 3, -D/2 + 9, 34, 6, 6, 3, '#0f1420');
     monSVG += lbox(a.x, a.y, a.rot, mx, -D/2 + 4, 37, mw, 4, 22, '#10151f');
     monSVG += lbox(a.x, a.y, a.rot, mx + 1.5, -D/2 + 8.2, 38.5, mw - 3, 1, 19, '#141d2c', null, { yp: 'screen' });
+    // blinking cursor on the screen face
+    const [curX, curY] = P(a.x + (a.rot === 180 ? -(mx + 6) : mx + 6), a.y + (a.rot === 180 ? -(-D/2 + 9.5) : (-D/2 + 9.5)), 47);
+    monSVG += `<rect class="cursor" x="${curX - 1.6}" y="${curY - 3.4}" width="3.2" height="6.8" fill="${a.color}" opacity="0"/>`;
   }
   parts.push({ ord: 4, svg: monSVG });
 
@@ -123,10 +126,14 @@ function deskUnit(a) {
   let charSVG =
     lbox(a.x, a.y, a.rot, -10, 20, 16, 20, 13, 26, torso, 'torso') +
     lbox(a.x, a.y, a.rot, -11, 19, 41.5, 22, 15, 1.8, shade(a.color, .9), 'collar') +
-    lbox(a.x, a.y, a.rot, -9, 8, 34, 4.5, 15, 4, torso, 'armL') +
-    lbox(a.x, a.y, a.rot, 4.5, 8, 34, 4.5, 15, 4, torso, 'armR') +
-    lbox(a.x, a.y, a.rot, -9, 5, 34, 4.5, 3.5, 3.5, a.skin, 'handL') +
-    lbox(a.x, a.y, a.rot, 4.5, 5, 34, 4.5, 3.5, 3.5, a.skin, 'handR') +
+    `<g class="armL">` +
+      lbox(a.x, a.y, a.rot, -9, 8, 34, 4.5, 15, 4, torso) +
+      lbox(a.x, a.y, a.rot, -9, 5, 34, 4.5, 3.5, 3.5, a.skin) +
+    `</g>` +
+    `<g class="armR">` +
+      lbox(a.x, a.y, a.rot, 4.5, 8, 34, 4.5, 15, 4, torso) +
+      lbox(a.x, a.y, a.rot, 4.5, 5, 34, 4.5, 3.5, 3.5, a.skin) +
+    `</g>` +
     lbox(a.x, a.y, a.rot, -7.5, 19, 44, 15, 15, 14, a.skin, 'head') +
     lbox(a.x, a.y, a.rot, -8, 18.5, 56.5, 16, 16, 3, hair, 'hair');
   if (a.rot === 0) {
