@@ -51,7 +51,7 @@ body{
   content:'';position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(60% 46% at 50% 46%, rgba(64,110,220,.14), transparent 70%);
 }
-#scene{width:100%;height:100%;display:block}
+#scene{width:100%;height:100%;display:block;transform-origin:0 0;will-change:transform}
 #plates{position:absolute;inset:0;pointer-events:none;z-index:4}
 #feed{
   margin:2px 14px 8px;z-index:5;
@@ -98,7 +98,7 @@ body{
 .unit.active .screen{fill:var(--ac);animation:screenPulse 2.2s ease-in-out infinite}
 @keyframes screenPulse{0%,100%{opacity:.92}50%{opacity:.6}}
 .glowspill{opacity:0;transition:opacity .5s}
-.unit.active .glowspill{opacity:.45}
+.unit.active .glowspill{opacity:.16}
 .unit.active .char{animation:bob 1.7s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
 .armL,.armR{transform-box:fill-box;transform-origin:50% 0%}
@@ -114,8 +114,7 @@ body{
 @keyframes tb{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
 .rack-led{animation:blink 1.1s infinite}
 .rack-led.d2{animation-delay:.35s}.rack-led.d3{animation-delay:.7s}
-.neonstrip{filter:drop-shadow(0 0 4px #22d3ee)}
-.neon-sign text:first-child{filter:drop-shadow(0 0 8px rgba(34,211,238,.8));animation:signFlicker 7s infinite}
+.neon-sign text:first-child{animation:signFlicker 7s infinite}
 @keyframes signFlicker{0%,93%,96%,100%{opacity:1}94.5%{opacity:.55}}
 .unit{cursor:pointer}
 
