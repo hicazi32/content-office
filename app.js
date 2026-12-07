@@ -21,15 +21,15 @@ function shade(c, f) {
 
 /* ---------- agents ---------- */
 const AGENTS = {
-  trends:     { name: 'وكيل الترندات',  en: 'Trends agent',     color: '#f59e0b', skin: '#e8b98a', hair: '#3b2d20', x: 95,  y: 110, rot: 0 },
-  analysis:   { name: 'وكيل التحليل',   en: 'Analysis agent',   color: '#22d3ee', skin: '#c98d5f', hair: '#141210', x: 300, y: 110, rot: 0, plateUp: 1 },
-  creative:   { name: 'وكيل الإبداع',   en: 'Creative agent',   color: '#a78bfa', skin: '#8a5a3b', hair: '#0f0c09', x: 505, y: 110, rot: 0 },
-  account:    { name: 'مسؤول الحساب',   en: 'Account manager',  color: '#a3e635', skin: '#e8b98a', hair: '#2a1f16', x: 505, y: 190, rot: 0 },
-  montage:    { name: 'وكيل المونتاج',   en: 'Editing agent',    color: '#34d399', skin: '#d9a06b', hair: '#4a3220', x: 95,  y: 310, rot: 180 },
-  quality:    { name: 'وكيل الجودة',    en: 'Quality agent',    color: '#f472b6', skin: '#e8b98a', hair: '#101010', x: 300, y: 310, rot: 180, plateUp: 1 },
-  publishing: { name: 'وكيل النشر',     en: 'Publishing agent', color: '#fb7185', skin: '#b47a4e', hair: '#33241a', x: 505, y: 310, rot: 180 },
-  direction:  { name: 'وكيل الإخراج الفني', en: 'Art direction agent', color: '#818cf8', skin: '#c98d5f', hair: '#241a12', x: 230, y: 455, rot: 0, plateUp: 1 },
-  manager:    { name: 'المدير العام',    en: 'General manager',  color: '#ffd75e', skin: '#e0a878', hair: '#1c1c22', x: 440, y: 430, rot: 0, big: true },
+  trends:     { name: 'وكيل الترندات',  en: 'Trends agent',     color: '#f59e0b', skin: '#e8b98a', hair: '#3b2d20', x: 95,  y: 110, rot: 0, hairStyle: 'buzz' },
+  analysis:   { name: 'وكيل التحليل',   en: 'Analysis agent',   color: '#22d3ee', skin: '#c98d5f', hair: '#141210', x: 300, y: 110, rot: 0, plateUp: 1, hairStyle: 'cap', glasses: 1 },
+  creative:   { name: 'وكيل الإبداع',   en: 'Creative agent',   color: '#a78bfa', skin: '#8a5a3b', hair: '#0f0c09', x: 505, y: 110, rot: 0, hairStyle: 'full', headphones: 1 },
+  account:    { name: 'مسؤول الحساب',   en: 'Account manager',  color: '#a3e635', skin: '#e8b98a', hair: '#2a1f16', x: 505, y: 190, rot: 0, hairStyle: 'cap' },
+  montage:    { name: 'وكيل المونتاج',   en: 'Editing agent',    color: '#34d399', skin: '#d9a06b', hair: '#4a3220', x: 95,  y: 310, rot: 180, hairStyle: 'cap', headphones: 1 },
+  quality:    { name: 'وكيل الجودة',    en: 'Quality agent',    color: '#f472b6', skin: '#e8b98a', hair: '#101010', x: 300, y: 310, rot: 180, plateUp: 1, hairStyle: 'bun', glasses: 1 },
+  publishing: { name: 'وكيل النشر',     en: 'Publishing agent', color: '#fb7185', skin: '#b47a4e', hair: '#33241a', x: 505, y: 310, rot: 180, hairStyle: 'full' },
+  direction:  { name: 'وكيل الإخراج الفني', en: 'Art direction agent', color: '#818cf8', skin: '#c98d5f', hair: '#241a12', x: 230, y: 455, rot: 0, plateUp: 1, hairStyle: 'buzz' },
+  manager:    { name: 'المدير العام',    en: 'General manager',  color: '#ffd75e', skin: '#e0a878', hair: '#1c1c22', x: 440, y: 430, rot: 0, big: true, hairStyle: 'full' },
 };
 
 const FALLBACK_STATUS = {
@@ -43,7 +43,7 @@ const FALLBACK_STATUS = {
     quality:    { state: 'idle', task: 'بانتظار أول مسودة', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
     publishing: { state: 'idle', task: 'بانتظار اعتماد المنشور الأول', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
     account:    { state: 'idle', task: 'بانتظار أول طلب تعديل', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    manager:    { state: 'active', task: 'متابعة سير العمل', last_output: 'تم تشكيل الفريق: ٨ وكلاء + مدير', updated_at: '2026-12-07T13:30:00+03:00' },
+    manager:    { state: 'active', task: 'متابعة سير العمل', last_output: 'تم تشكيل الفريق: 9 وكلاء + مدير', updated_at: '2026-12-07T13:30:00+03:00' },
   },
 };
 
@@ -88,10 +88,12 @@ function deskUnit(a) {
     return `<ellipse class="glowspill" cx="${cx}" cy="${cy}" rx="${W * .8}" ry="${W * .38}" fill="${a.color}" opacity="0"/>`;
   })() });
 
-  // chair
+  // chair (with armrests)
   parts.push({ ord: 1, svg:
     lbox(a.x, a.y, a.rot, -11, 20, 12, 22, 22, 4, '#1b2338') +
     lbox(a.x, a.y, a.rot, -11, 38, 16, 22, 4, 20, '#1b2338') +
+    lbox(a.x, a.y, a.rot, -13, 22, 16, 2.6, 14, 7, '#161e30') +
+    lbox(a.x, a.y, a.rot, 10.4, 22, 16, 2.6, 14, 7, '#161e30') +
     lbox(a.x, a.y, a.rot, -2, 29, 0, 4, 4, 12, '#141a2b')
   });
 
@@ -122,12 +124,37 @@ function deskUnit(a) {
   // mug
   parts.push({ ord: 5, svg: lbox(a.x, a.y, a.rot, W/2 - 16, 2, 34, 7, 7, 8, a.color) });
 
+  // papers + notebook
+  parts.push({ ord: 5.4, svg:
+    lbox(a.x, a.y, a.rot, -W/2 + 9, 8, 34, 13, 10, .8, '#c9d4e8', 'paper') +
+    lbox(a.x, a.y, a.rot, -W/2 + 11, 9.5, 34.8, 9, 7, .8, '#e6edf9', 'paper') +
+    lbox(a.x, a.y, a.rot, W/2 - 15, 12, 34, 9, 12, 1.4, shade(a.color, .5), 'notebook')
+  });
+
+  // desk lamp, back-left corner
+  parts.push({ ord: 5.6, svg: (() => {
+    const g = lbox(a.x, a.y, a.rot, -W/2 + 5, -D/2 + 3, 34, 8, 8, 2, '#1a2236') +
+      lbox(a.x, a.y, a.rot, -W/2 + 7.5, -D/2 + 5.5, 36, 3, 3, 12, '#232f4a') +
+      lbox(a.x, a.y, a.rot, -W/2 + 4.5, -D/2 + 2.5, 46, 9, 9, 4.5, shade(a.color, .8), 'lampshade');
+    const [gx, gy] = P(a.x + (a.rot === 180 ? (W/2 - 9) : (-W/2 + 9)), a.y + (a.rot === 180 ? (D/2 - 7) : (-D/2 + 7)), 35);
+    return g + `<ellipse class="lampglow" cx="${gx}" cy="${gy}" rx="17" ry="8"/>`;
+  })() });
+
   // character
   const torso = shade(a.color, .72);
   const hair = a.hair || '#241a12';
+  const style = a.hairStyle || 'cap';
+  const pants = shade(a.color, .38);
   let charSVG =
+    // shoes under the desk + seated legs
+    lbox(a.x, a.y, a.rot, -8, 12, 0, 5, 8, 3, '#10141f', 'shoe') +
+    lbox(a.x, a.y, a.rot, 3, 12, 0, 5, 8, 3, '#10141f', 'shoe') +
+    lbox(a.x, a.y, a.rot, -8, 16, 3, 5.5, 12, 9, pants, 'leg') +
+    lbox(a.x, a.y, a.rot, 2.5, 16, 3, 5.5, 12, 9, pants, 'leg') +
+    // torso + collar + neck
     lbox(a.x, a.y, a.rot, -10, 20, 16, 20, 13, 26, torso, 'torso') +
     lbox(a.x, a.y, a.rot, -11, 19, 41.5, 22, 15, 1.8, shade(a.color, .9), 'collar') +
+    lbox(a.x, a.y, a.rot, -2.5, 24.5, 43, 5, 4.5, 2.5, shade(a.skin, .92), 'neck') +
     `<g class="armL">` +
       lbox(a.x, a.y, a.rot, -9, 8, 34, 4.5, 15, 4, torso) +
       lbox(a.x, a.y, a.rot, -9, 5, 34, 4.5, 3.5, 3.5, a.skin) +
@@ -136,15 +163,44 @@ function deskUnit(a) {
       lbox(a.x, a.y, a.rot, 4.5, 8, 34, 4.5, 15, 4, torso) +
       lbox(a.x, a.y, a.rot, 4.5, 5, 34, 4.5, 3.5, 3.5, a.skin) +
     `</g>` +
-    lbox(a.x, a.y, a.rot, -7.5, 19, 44, 15, 15, 14, a.skin, 'head') +
-    lbox(a.x, a.y, a.rot, -8, 18.5, 56.5, 16, 16, 3, hair, 'hair');
+    // head
+    lbox(a.x, a.y, a.rot, -7.5, 19, 44, 15, 15, 14, a.skin, 'head');
+  // hair styles
+  if (style === 'buzz') {
+    charSVG += lbox(a.x, a.y, a.rot, -7.8, 18.8, 56.5, 15.6, 15.6, 1.6, hair, 'hair');
+  } else {
+    charSVG += lbox(a.x, a.y, a.rot, -8, 18.5, 56.5, 16, 16, 3, hair, 'hair');
+    if (style === 'full') {
+      charSVG += lbox(a.x, a.y, a.rot, -8.6, 19, 50, 1.8, 15, 7, hair, 'hairside') +
+                 lbox(a.x, a.y, a.rot, 6.8, 19, 50, 1.8, 15, 7, hair, 'hairside');
+    }
+    if (style === 'bun') {
+      charSVG += lbox(a.x, a.y, a.rot, -3, 33.5, 56, 6, 4.5, 5, hair, 'bun');
+    }
+  }
   if (a.rot === 0) {
     // seen from behind: hair down the back of the head
     charSVG += lbox(a.x, a.y, a.rot, -7.5, 33, 46, 15, 1.5, 11, hair, 'hairback');
   } else {
-    // facing the viewer: eyes
-    charSVG += lbox(a.x, a.y, a.rot, -5, 17.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeL') +
-               lbox(a.x, a.y, a.rot, 2.4, 17.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeR');
+    // facing the viewer: fringe, brows, eyes, nose
+    charSVG += lbox(a.x, a.y, a.rot, -7.5, 18.2, 54, 15, 1.6, 3, hair, 'fringe') +
+               lbox(a.x, a.y, a.rot, -5.2, 17.8, 52.6, 3, 1, 1, hair, 'brow') +
+               lbox(a.x, a.y, a.rot, 2.2, 17.8, 52.6, 3, 1, 1, hair, 'brow') +
+               lbox(a.x, a.y, a.rot, -5, 17.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeL') +
+               lbox(a.x, a.y, a.rot, 2.4, 17.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeR') +
+               lbox(a.x, a.y, a.rot, -1.1, 17.7, 47.2, 2.2, 1.1, 2.2, shade(a.skin, .82), 'nose');
+    if (a.glasses) {
+      charSVG += lbox(a.x, a.y, a.rot, -6.6, 17.55, 49.4, 4.6, .9, 3.8, '#0c1018', 'lens') +
+                 lbox(a.x, a.y, a.rot, 2, 17.55, 49.4, 4.6, .9, 3.8, '#0c1018', 'lens') +
+                 lbox(a.x, a.y, a.rot, -2, 17.6, 50.6, 4, .8, .9, '#0c1018', 'bridge');
+    }
+  }
+  if (a.headphones) {
+    charSVG += lbox(a.x, a.y, a.rot, -7.5, 24, 59, 15, 5.5, 2.2, '#171d2e', 'hp-band') +
+               lbox(a.x, a.y, a.rot, -10.5, 23, 48.5, 3.2, 7.5, 8, '#171d2e', 'hp-cup') +
+               lbox(a.x, a.y, a.rot, 7.3, 23, 48.5, 3.2, 7.5, 8, '#171d2e', 'hp-cup') +
+               lbox(a.x, a.y, a.rot, -10.9, 24.5, 50.5, 1, 4.5, 4, a.color, 'hp-dot') +
+               lbox(a.x, a.y, a.rot, 9.9, 24.5, 50.5, 1, 4.5, 4, a.color, 'hp-dot');
   }
   parts.push({ ord: 6, svg: `<g class="char">${charSVG}</g>` });
 
@@ -180,6 +236,40 @@ function serverRack(x, y) {
          lbox(x, y, 0, -18, 13.5, 4, 36, 1.5, 58, '#0d1322') +
          leds;
 }
+function bookshelf(x, y) {
+  const books = ['#e0556a', '#4a9eda', '#e0a43c', '#58b478', '#8a6ede', '#d4763c'];
+  let out = lbox(x, y, 0, -24, -8, 0, 48, 16, 62, '#2a3350') +
+            lbox(x, y, 0, -22, -6, 2, 44, 12, 58, '#1b2338');
+  for (let s = 0; s < 3; s++) {
+    out += lbox(x, y, 0, -22, -6, 16 + s * 16, 44, 12, 2, '#2a3350');
+    for (let b = 0; b < 4; b++) {
+      const bh = 9 + ((s * 4 + b) % 3) * 2;
+      out += lbox(x, y, 0, -20 + b * 10 + (s % 2) * 3, -4, 18 + s * 16 - bh, 6, 8, bh, books[(s * 4 + b) % 6]);
+    }
+  }
+  return out;
+}
+function coffeeBar(x, y) {
+  return lbox(x, y, 0, -22, -13, 0, 44, 26, 26, '#2c3550') +
+         lbox(x, y, 0, -24, -15, 26, 48, 30, 3, '#3a4763') +
+         lbox(x, y, 0, -16, -8, 29, 16, 15, 15, '#141b2c') +
+         lbox(x, y, 0, -13, -5, 44, 10, 9, 2, '#0d1322') +
+         lbox(x, y, 0, 6, -3, 29, 6, 6, 6, '#e8eefb') +
+         lbox(x, y, 0, 14, -3, 29, 5, 5, 5, '#fb7185');
+}
+function waterCooler(x, y) {
+  return lbox(x, y, 0, -9, -9, 0, 18, 18, 30, '#d5deee') +
+         lbox(x, y, 0, -7, -7, 30, 14, 14, 17, '#7cc4e8') +
+         lbox(x, y, 0, -4, -9.5, 20, 3, 2, 3, '#33507a');
+}
+function pendantLamp(x, y, hue) {
+  const [cx, cy] = P(x, y, 0.5);
+  const [tx, ty] = P(x, y, 118);
+  return `<ellipse class="pendantglow" cx="${cx}" cy="${cy}" rx="58" ry="27" fill="${hue}"/>` +
+    boxSVG({ x: x - .8, y: y - .8, z: 104, w: 1.6, d: 1.6, h: 44, c: '#1c2438' }) +
+    boxSVG({ x: x - 9, y: y - 9, z: 98, w: 18, d: 18, h: 6, c: '#232f4a' }) +
+    boxSVG({ x: x - 6, y: y - 6, z: 96, w: 12, d: 12, h: 2, c: hue });
+}
 
 /* ---------- scene build ---------- */
 const svg = document.getElementById('scene');
@@ -211,14 +301,23 @@ function buildScene() {
     <text x="0" y="21" font-size="10" text-anchor="middle" fill="#3d7f8f">HASAN TEAM HQ</text>
   </g>`;
 
-  // wall clock on the left wall
+  // wall clock on the left wall - real time, driven by tickClock()
   const [ckx, cky] = P(fx, 170, 100);
+  let ticks = '';
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30 * Math.PI / 180;
+    const big = i % 3 === 0;
+    const r1 = big ? 11.4 : 13, r2 = 14.4;
+    ticks += `<line x1="${(Math.sin(a)*r1).toFixed(2)}" y1="${(-Math.cos(a)*r1).toFixed(2)}" x2="${(Math.sin(a)*r2).toFixed(2)}" y2="${(-Math.cos(a)*r2).toFixed(2)}" stroke="${big ? '#7deafc' : '#41557f'}" stroke-width="${big ? 1.6 : 1}"/>`;
+  }
   out += `<g transform="translate(${ckx},${cky})">
     <circle r="16" fill="#0b1220" stroke="#2a3a5e" stroke-width="2"/>
-    <line x1="0" y1="0" x2="0" y2="-10" stroke="#7deafc" stroke-width="2" stroke-linecap="round">
-      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="60s" repeatCount="indefinite"/>
-    </line>
-    <line x1="0" y1="0" x2="7" y2="-5" stroke="#e8eefb" stroke-width="2.4" stroke-linecap="round"/>
+    <circle r="13.2" fill="none" stroke="#16223c" stroke-width=".8"/>
+    ${ticks}
+    <line id="hrHand" x1="0" y1="2" x2="0" y2="-7" stroke="#e8eefb" stroke-width="2.4" stroke-linecap="round"/>
+    <line id="minHand" x1="0" y1="2" x2="0" y2="-10.5" stroke="#7deafc" stroke-width="1.8" stroke-linecap="round"/>
+    <line id="secHand" x1="0" y1="3" x2="0" y2="-11.5" stroke="#fb7185" stroke-width=".9" stroke-linecap="round"/>
+    <circle r="1.4" fill="#e8eefb"/>
   </g>`;
 
   // floor
@@ -237,6 +336,37 @@ function buildScene() {
   }
   out += gridLines;
 
+  // window with night city on the back wall
+  out += `<polygon points="${facePts([[392,fy,52],[566,fy,52],[566,fy,128],[392,fy,128]])}" fill="#233047"/>`;
+  out += `<polygon points="${facePts([[398,fy,58],[560,fy,58],[560,fy,122],[398,fy,122]])}" fill="#081426"/>`;
+  let city = '';
+  const cityDots = [[412,70],[430,96],[448,78],[462,104],[478,84],[496,66],[510,98],[526,76],[544,92],[420,110],[488,112],[536,110]];
+  for (const [dx, dz] of cityDots) {
+    const [px, py] = P(dx, fy, dz);
+    city += `<circle cx="${px}" cy="${py}" r="1.3" fill="#ffd98a" opacity=".8"/>`;
+  }
+  out += city;
+  out += `<line x1="${P(479,fy,58)[0]}" y1="${P(479,fy,58)[1]}" x2="${P(479,fy,122)[0]}" y2="${P(479,fy,122)[1]}" stroke="#233047" stroke-width="3"/>`;
+  out += `<line x1="${P(398,fy,90)[0]}" y1="${P(398,fy,90)[1]}" x2="${P(560,fy,90)[0]}" y2="${P(560,fy,90)[1]}" stroke="#233047" stroke-width="3"/>`;
+
+  // picture frames on the back wall
+  for (const [fx0, c] of [[152, '#e0556a'], [222, '#4a9eda']]) {
+    out += `<polygon points="${facePts([[fx0,fy,68],[fx0+42,fy,68],[fx0+42,fy,100],[fx0,fy,100]])}" fill="#233047"/>`;
+    out += `<polygon points="${facePts([[fx0+4,fy,72],[fx0+38,fy,72],[fx0+38,fy,96],[fx0+4,fy,96]])}" fill="${c}" opacity=".75"/>`;
+  }
+
+  // whiteboard with a chart on the left wall
+  out += `<polygon points="${facePts([[fx,250,55],[fx,372,55],[fx,372,125],[fx,250,125]])}" fill="#233047"/>`;
+  out += `<polygon points="${facePts([[fx,256,60],[fx,366,60],[fx,366,120],[fx,256,120]])}" fill="#dfe7f2"/>`;
+  const wb = (y, z) => P(fx, y, z);
+  const bars = [[272, 14, '#22d3ee'], [292, 22, '#34d399'], [312, 18, '#f59e0b'], [332, 28, '#fb7185']];
+  for (const [by, bh, bc] of bars) {
+    const [b1x, b1y] = wb(by, 62), [b2x, b2y] = wb(by + 12, 62), [b3x, b3y] = wb(by + 12, 62 + bh), [b4x, b4y] = wb(by, 62 + bh);
+    out += `<polygon points="${b1x},${b1y} ${b2x},${b2y} ${b3x},${b3y} ${b4x},${b4y}" fill="${bc}" opacity=".9"/>`;
+  }
+  const [l1x, l1y] = wb(268, 96), [l2x, l2y] = wb(348, 108);
+  out += `<line x1="${l1x}" y1="${l1y}" x2="${l2x}" y2="${l2y}" stroke="#e0556a" stroke-width="2"/>`;
+
   // rug under manager
   const m = AGENTS.manager;
   const rc = [P(m.x - 110, m.y - 75, 0.5), P(m.x + 110, m.y - 75, 0.5), P(m.x + 110, m.y + 90, 0.5), P(m.x - 110, m.y + 90, 0.5)];
@@ -245,10 +375,13 @@ function buildScene() {
   // painter-ordered renderables
   const items = [];
   items.push({ k: 20, svg: plant(10, 10) });
-  items.push({ k: 660, svg: plant(612, 48) });
-  items.push({ k: 1030, svg: plant(560, 470) });
   items.push({ k: 60, svg: serverRack(30, 30) });
+  items.push({ k: 660, svg: plant(612, 48) });
   items.push({ k: 665, svg: serverRack(575, 90) });
+  items.push({ k: 770, svg: coffeeBar(600, 170) });
+  items.push({ k: 815, svg: pendantLamp(440, 375, '#ffd9a0') });
+  items.push({ k: 880, svg: bookshelf(600, 280) });
+  items.push({ k: 1030, svg: plant(560, 470) });
 
   for (const [key, a] of Object.entries(AGENTS)) {
     for (const part of deskUnit(a)) {
@@ -385,12 +518,11 @@ window.addEventListener('resize', layoutPlates);
 
 /* ---------- status ---------- */
 let STATUS = FALLBACK_STATUS;
-const AR_DIGITS = s => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 function fmtTime(iso) {
   try {
     const d = new Date(iso);
-    return d.toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
+    return d.toLocaleString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
   } catch { return '—'; }
 }
 function trunc(s, n) { s = s || ''; return s.length > n ? s.slice(0, n - 1) + '…' : s; }
@@ -407,7 +539,7 @@ function applyStatus(data) {
     const plate = platesLayer.querySelector(`.hplate[data-key="${key}"]`);
     if (plate) plate.classList.toggle('active', on);
   }
-  document.getElementById('active-count').textContent = AR_DIGITS(active);
+  document.getElementById('active-count').textContent = String(active);
   const upd = data.updated_at ? fmtTime(data.updated_at) : '—';
   const stale = data.updated_at && (Date.now() - new Date(data.updated_at).getTime()) > 3 * 3600e3;
   document.getElementById('hud-sub').textContent = stale ? `آخر تحديث: ${upd} (قديمة)` : `آخر تحديث: ${upd}`;
@@ -457,10 +589,18 @@ function closeSheet() { sheet.classList.add('hidden'); overlay.classList.add('hi
 overlay.addEventListener('click', closeSheet);
 document.getElementById('sheet-close').addEventListener('click', closeSheet);
 
-/* ---------- clock ---------- */
+/* ---------- clocks (HUD digital + wall analog) ---------- */
 function tickClock() {
+  const now = new Date();
   document.getElementById('clock').textContent =
-    new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    now.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+  const minH = document.getElementById('minHand'), hrH = document.getElementById('hrHand'), secH = document.getElementById('secHand');
+  if (minH) {
+    const s = now.getSeconds(), m = now.getMinutes(), h = now.getHours() % 12;
+    secH.setAttribute('transform', `rotate(${s * 6})`);
+    minH.setAttribute('transform', `rotate(${m * 6 + s * 0.1})`);
+    hrH.setAttribute('transform', `rotate(${h * 30 + m * 0.5})`);
+  }
 }
 
 buildScene();
@@ -468,4 +608,4 @@ applyStatus(FALLBACK_STATUS);
 poll();
 setInterval(poll, 15000);
 tickClock();
-setInterval(tickClock, 20000);
+setInterval(tickClock, 1000);
