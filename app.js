@@ -21,13 +21,13 @@ function shade(c, f) {
 
 /* ---------- agents ---------- */
 const AGENTS = {
-  trends:     { name: 'وكيل الترندات',  en: 'Trends agent',     color: '#f59e0b', skin: '#e8b98a', x: 95,  y: 110, rot: 0 },
-  analysis:   { name: 'وكيل التحليل',   en: 'Analysis agent',   color: '#22d3ee', skin: '#c98d5f', x: 300, y: 110, rot: 0, plateUp: 1 },
-  creative:   { name: 'وكيل الإبداع',   en: 'Creative agent',   color: '#a78bfa', skin: '#8a5a3b', x: 505, y: 110, rot: 0 },
-  production: { name: 'وكيل الإنتاج',   en: 'Production agent', color: '#34d399', skin: '#d9a06b', x: 95,  y: 310, rot: 180 },
-  quality:    { name: 'وكيل الجودة',    en: 'Quality agent',    color: '#f472b6', skin: '#e8b98a', x: 300, y: 310, rot: 180, plateUp: 1 },
-  publishing: { name: 'وكيل النشر',     en: 'Publishing agent', color: '#fb7185', skin: '#b47a4e', x: 505, y: 310, rot: 180 },
-  manager:    { name: 'المدير العام',    en: 'General manager',  color: '#ffd75e', skin: '#e0a878', x: 440, y: 430, rot: 0, big: true },
+  trends:     { name: 'وكيل الترندات',  en: 'Trends agent',     color: '#f59e0b', skin: '#e8b98a', hair: '#3b2d20', x: 95,  y: 110, rot: 0 },
+  analysis:   { name: 'وكيل التحليل',   en: 'Analysis agent',   color: '#22d3ee', skin: '#c98d5f', hair: '#141210', x: 300, y: 110, rot: 0, plateUp: 1 },
+  creative:   { name: 'وكيل الإبداع',   en: 'Creative agent',   color: '#a78bfa', skin: '#8a5a3b', hair: '#0f0c09', x: 505, y: 110, rot: 0 },
+  production: { name: 'وكيل الإنتاج',   en: 'Production agent', color: '#34d399', skin: '#d9a06b', hair: '#4a3220', x: 95,  y: 310, rot: 180 },
+  quality:    { name: 'وكيل الجودة',    en: 'Quality agent',    color: '#f472b6', skin: '#e8b98a', hair: '#101010', x: 300, y: 310, rot: 180, plateUp: 1 },
+  publishing: { name: 'وكيل النشر',     en: 'Publishing agent', color: '#fb7185', skin: '#b47a4e', hair: '#33241a', x: 505, y: 310, rot: 180 },
+  manager:    { name: 'المدير العام',    en: 'General manager',  color: '#ffd75e', skin: '#e0a878', hair: '#1c1c22', x: 440, y: 430, rot: 0, big: true },
 };
 
 const FALLBACK_STATUS = {
@@ -50,8 +50,6 @@ function boxSVG(b) {
   const { x, y, z, w, d, h, c } = b;
   const cls = b.cls ? ` class="${b.cls}"` : '';
   const faces = [
-    ['xm', [[x,y,z],[x,y+d,z],[x,y+d,z+h],[x,y,z+h]], shade(c, .60)],
-    ['ym', [[x,y,z],[x+w,y,z],[x+w,y,z+h],[x,y,z+h]], shade(c, .55)],
     ['xp', [[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]], shade(c, .80)],
     ['yp', [[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]], shade(c, 1.0)],
     ['top',[[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]], shade(c, 1.18)],
@@ -83,7 +81,7 @@ function deskUnit(a) {
   // glow spill on floor under the desk
   parts.push({ ord: 0, svg: (() => {
     const [cx, cy] = P(a.x, a.y, 1);
-    return `<ellipse class="glowspill" cx="${cx}" cy="${cy}" rx="${W * .8}" ry="${W * .38}" fill="${a.color}" opacity="0" filter="url(#soft)"/>`;
+    return `<ellipse class="glowspill" cx="${cx}" cy="${cy}" rx="${W * .8}" ry="${W * .38}" fill="${a.color}" opacity="0"/>`;
   })() });
 
   // chair
@@ -119,12 +117,24 @@ function deskUnit(a) {
 
   // character
   const torso = shade(a.color, .72);
-  const charSVG =
+  const hair = a.hair || '#241a12';
+  let charSVG =
     lbox(a.x, a.y, a.rot, -10, 20, 16, 20, 13, 26, torso, 'torso') +
+    lbox(a.x, a.y, a.rot, -11, 19, 41.5, 22, 15, 1.8, shade(a.color, .9), 'collar') +
     lbox(a.x, a.y, a.rot, -9, 8, 34, 4.5, 15, 4, torso, 'armL') +
     lbox(a.x, a.y, a.rot, 4.5, 8, 34, 4.5, 15, 4, torso, 'armR') +
+    lbox(a.x, a.y, a.rot, -9, 5, 34, 4.5, 3.5, 3.5, a.skin, 'handL') +
+    lbox(a.x, a.y, a.rot, 4.5, 5, 34, 4.5, 3.5, 3.5, a.skin, 'handR') +
     lbox(a.x, a.y, a.rot, -7.5, 19, 44, 15, 15, 14, a.skin, 'head') +
-    lbox(a.x, a.y, a.rot, -8.5, 18.5, 55.5, 17, 16, 2.5, '#11151d', 'band');
+    lbox(a.x, a.y, a.rot, -8, 18.5, 56.5, 16, 16, 3, hair, 'hair');
+  if (a.rot === 0) {
+    // seen from behind: hair down the back of the head
+    charSVG += lbox(a.x, a.y, a.rot, -7.5, 33, 46, 15, 1.5, 11, hair, 'hairback');
+  } else {
+    // facing the viewer: eyes
+    charSVG += lbox(a.x, a.y, a.rot, -5, 17.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeL') +
+               lbox(a.x, a.y, a.rot, 2.4, 17.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeR');
+  }
   parts.push({ ord: 6, svg: `<g class="char">${charSVG}</g>` });
 
   // typing dots above head
@@ -172,7 +182,6 @@ function buildScene() {
     <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#141d33"/><stop offset="1" stop-color="#0b1120"/>
     </linearGradient>
-    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
   </defs>`;
 
   const fx = FLOOR.x, fy = FLOOR.y, fw = FLOOR.x + FLOOR.w, fh = FLOOR.y + FLOOR.h;
@@ -187,8 +196,8 @@ function buildScene() {
   // neon sign on back wall, near the corner so it sits over the room
   const [sx, sy] = P(60, fy, 118);
   out += `<g class="neon-sign" transform="translate(${sx},${sy})">
-    <text x="0" y="0" font-size="26" font-weight="800" text-anchor="middle" fill="#7deafc">مكتب فريق المحتوى</text>
-    <text x="0" y="21" font-size="10" text-anchor="middle" fill="#3d7f8f">CONTENT TEAM HQ</text>
+    <text x="0" y="0" font-size="26" font-weight="800" text-anchor="middle" fill="#7deafc">فريق حسن</text>
+    <text x="0" y="21" font-size="10" text-anchor="middle" fill="#3d7f8f">HASAN TEAM HQ</text>
   </g>`;
 
   // wall clock on the left wall
@@ -289,12 +298,15 @@ function buildScene() {
 }
 
 /* ---------- plates overlay ---------- */
+const wrap = document.querySelector('.scene-wrap');
+let viewK = 1, viewTx = 0, viewTy = 0;
 function worldToScreen(wx, wy, wz) {
   const [px, py] = P(wx, wy, wz);
-  const rect = svg.getBoundingClientRect();
+  const rect = wrap.getBoundingClientRect();
   const scale = Math.min(rect.width / vb.w, rect.height / vb.h);
   const ox = (rect.width - vb.w * scale) / 2, oy = (rect.height - vb.h * scale) / 2;
-  return [ox + (px - vb.x) * scale, oy + (py - vb.y) * scale];
+  const bx = ox + (px - vb.x) * scale, by = oy + (py - vb.y) * scale;
+  return [viewK * bx + viewTx, viewK * by + viewTy];
 }
 function layoutPlates() {
   if (!vb) return;
@@ -309,64 +321,49 @@ function layoutPlates() {
   });
 }
 
-/* ---------- pan & pinch zoom ---------- */
+/* ---------- pan & pinch zoom (GPU-composited CSS transform) ---------- */
 let moved = false;
+function applyView() {
+  svg.style.transform = `translate(${viewTx}px, ${viewTy}px) scale(${viewK})`;
+  layoutPlates();
+}
 (function gestures() {
   const pts = new Map();
-  let startVB = null, startDist = 0, startMid = null, downAt = null;
-  const stage = document.querySelector('.scene-wrap');
+  let start = null, downAt = null;
+  const mid = () => { const v = [...pts.values()]; return [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2]; };
+  const dist = () => { const v = [...pts.values()]; return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); };
 
-  const mid = () => {
-    const v = [...pts.values()];
-    return [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2];
-  };
-  const dist = () => {
-    const v = [...pts.values()];
-    return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]);
-  };
-
-  stage.addEventListener('pointerdown', e => {
+  wrap.addEventListener('pointerdown', e => {
     pts.set(e.pointerId, [e.clientX, e.clientY]);
-    startVB = { ...vb };
     moved = false;
     downAt = [e.clientX, e.clientY];
-    if (pts.size === 2) { startDist = dist(); startMid = mid(); }
+    start = { k: viewK, tx: viewTx, ty: viewTy, d: pts.size === 2 ? dist() : 0, m: pts.size === 2 ? mid() : null };
   });
-  stage.addEventListener('pointermove', e => {
-    if (!pts.has(e.pointerId)) return;
+  wrap.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId) || !start) return;
     const prev = pts.get(e.pointerId);
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 9) moved = true;
-    const rect = svg.getBoundingClientRect();
     if (pts.size === 1) {
-      vb.x = startVB.x - (e.clientX - prev[0]) * (vb.w / rect.width);
-      vb.y = startVB.y - (e.clientY - prev[1]) * (vb.h / rect.height);
-      startVB = { ...vb };
-      setVB();
-    } else if (pts.size === 2) {
-      const scale = Math.min(rect.width / startVB.w, rect.height / startVB.h);
-      const ox = (rect.width - startVB.w * scale) / 2, oy = (rect.height - startVB.h * scale) / 2;
-      const worldBefore = [startVB.x + (startMid[0] - ox) / scale, startVB.y + (startMid[1] - oy) / scale];
-      const r = dist() / startDist;
-      let newW = startVB.w / r, newH = startVB.h / r;
-      const minW = baseVB.w / 3.2, maxW = baseVB.w * 1.15;
-      const cl = Math.min(Math.max(newW, minW), maxW);
-      newW = cl; newH = startVB.h * (cl / startVB.w);
-      const ns = Math.min(rect.width / newW, rect.height / newH);
-      const nox = (rect.width - newW * ns) / 2, noy = (rect.height - newH * ns) / 2;
-      const mNow = mid();
-      vb = {
-        x: worldBefore[0] - (mNow[0] - nox) / ns,
-        y: worldBefore[1] - (mNow[1] - noy) / ns,
-        w: newW, h: newH,
-      };
-      setVB();
+      viewTx += e.clientX - prev[0];
+      viewTy += e.clientY - prev[1];
+      applyView();
+    } else if (pts.size === 2 && start.d) {
+      const r = wrap.getBoundingClientRect();
+      const k2 = Math.min(3.5, Math.max(1, start.k * dist() / start.d));
+      const m = mid();
+      const sm = [m[0] - r.left, m[1] - r.top];
+      const sm0 = [start.m[0] - r.left, start.m[1] - r.top];
+      viewK = k2;
+      viewTx = sm[0] - (sm0[0] - start.tx) * (k2 / start.k);
+      viewTy = sm[1] - (sm0[1] - start.ty) * (k2 / start.k);
+      applyView();
     }
   });
-  const up = e => { pts.delete(e.pointerId); setTimeout(() => { moved = false; }, 50); };
-  stage.addEventListener('pointerup', up);
-  stage.addEventListener('pointercancel', up);
-  stage.addEventListener('dblclick', () => { vb = { ...baseVB }; setVB(); });
+  const up = e => { pts.delete(e.pointerId); start = null; setTimeout(() => { moved = false; }, 50); };
+  wrap.addEventListener('pointerup', up);
+  wrap.addEventListener('pointercancel', up);
+  wrap.addEventListener('dblclick', () => { viewK = 1; viewTx = 0; viewTy = 0; applyView(); });
 })();
 
 function setVB() {
