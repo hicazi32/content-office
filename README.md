@@ -1,6 +1,6 @@
 # فريق حسن — Hasan Team Office
 
-موقع مباشر يعرض مكتبًا ثلاثي الأبعاد (إيزومترك) لوكلاء «فريق حسن» الستة + المدير العام.
+موقع مباشر يعرض مكتبًا ثلاثي الأبعاد (إيزومترك) لوكلاء «فريق حسن» السبعة + المدير العام.
 كل وكيل شخصية تجلس على مكتبها: تعمل (شاشة مضيئة + كتابة) عندما تكون نشطة، وخاملة otherwise.
 
 **الرابط:** https://hicazi32.github.io/content-office/
@@ -35,7 +35,7 @@
 }
 ```
 
-- المفاتيح الثابتة: `trends`, `analysis`, `creative`, `production`, `quality`, `publishing`, `manager`.
+- المفاتيح الثابتة: `trends`, `analysis`, `creative`, `direction`, `montage`, `quality`, `publishing`, `manager`.
 - `state`: `"active"` أو `"idle"` فقط.
 - `task`: اسم المهمة الحالية (يظهر عند الضغط على المكتب).
 - `last_output`: آخر نتيجة (تظهر في البطاقة وفي شريط «آخر النتائج»).
