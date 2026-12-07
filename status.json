@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T16:29:00+03:00",
+  "updated_at": "2026-12-07T16:30:00+03:00",
   "agents": {
     "trends": {
       "state": "idle",
@@ -38,10 +38,10 @@
       "updated_at": "2026-12-07T16:29:00+03:00"
     },
     "publishing": {
-      "state": "idle",
-      "task": "لا مهمة حالية",
-      "last_output": "بانتظار أول فيديو معتمد",
-      "updated_at": "2026-12-07T13:40:00+03:00"
+      "state": "active",
+      "task": "نشر ريل 1 على الصفحة الآن - بموافقة حسن",
+      "last_output": "بدأ نشر ريل 1 المعتمد",
+      "updated_at": "2026-12-07T16:30:00+03:00"
     },
     "manager": {
       "state": "active",
