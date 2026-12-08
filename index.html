@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <header id="hud">
@@ -33,7 +33,7 @@
   </div>
 </main>
 
-<footer id="hint">اضغط على أي مكتب لعرض تفاصيل الوكيل</footer>
+<footer id="hint">اضغط على أي مكتب لعرض بطاقة الوكيل · وعلى اللوحة لإحصائيات المنصات</footer>
 
 <div id="sheet-overlay" class="hidden"></div>
 <div id="sheet" class="hidden">
@@ -57,9 +57,35 @@
     <div class="sheet-label">آخر تحديث</div>
     <div class="sheet-value" id="sheet-updated"></div>
   </div>
+  <div class="sheet-row hidden" id="row-sched">
+    <div class="sheet-label">الفيديوهات المجدولة <span class="sched-badge" id="sheet-sched-count"></span></div>
+    <div class="sheet-value"><ul class="sched-list" id="sheet-sched-list"></ul></div>
+  </div>
+  <div class="sheet-row hidden" id="row-edit">
+    <div class="sheet-label">آخر مونتاج</div>
+    <div class="sheet-value" id="sheet-edit"></div>
+  </div>
+  <div class="sheet-row hidden" id="row-pub">
+    <div class="sheet-label">آخر منشور</div>
+    <div class="sheet-value" id="sheet-pub"></div>
+  </div>
   <button id="sheet-close">إغلاق</button>
 </div>
 
-<script src="app.js?v=9"></script>
+
+<div id="psheet" class="hidden">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-role">إحصائيات المنصات</div>
+      <div class="sheet-key">Platforms</div>
+    </div>
+    <span class="state-pill on">● مباشر</span>
+  </div>
+  <div id="plat-grid"></div>
+  <button id="psheet-close" class="sheet-close">إغلاق</button>
+</div>
+
+<script src="app.js?v=10"></script>
 </body>
 </html>
