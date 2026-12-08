@@ -165,3 +165,35 @@ body{
 /* live whiteboard pulse */
 @keyframes wbPulse { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 .wb-live { animation: wbPulse 1.6s ease-in-out infinite; }
+
+/* ---------- v8: richer agent card + platforms board/sheet ---------- */
+#sheet{max-height:82vh;overflow-y:auto}
+.sched-badge{display:inline-block;min-width:20px;text-align:center;background:rgba(34,211,238,.14);color:#22d3ee;border-radius:8px;font-size:11px;font-weight:800;padding:1px 7px;margin-right:6px}
+.sched-list{margin:2px 18px 0 0;padding:0;font-size:13px;line-height:1.9}
+.sched-list li::marker{color:#22d3ee}
+#wb-screen{transition:opacity .3s ease}
+#wb-screen.wb-out{opacity:0}
+.wb-hit{cursor:pointer}
+#psheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:21;
+  background:var(--panel);border:1px solid var(--line);border-bottom:none;
+  border-radius:20px 20px 0 0;padding:10px 20px calc(18px + env(safe-area-inset-bottom));
+  animation:sheetUp .25s ease-out;box-shadow:0 -12px 40px rgba(0,0,0,.5);
+  max-height:84vh;overflow-y:auto;
+}
+@media (min-width:760px){
+  #psheet{max-width:560px;left:50%;right:auto;transform:translateX(-50%);width:100%;border-radius:20px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+}
+#plat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media (max-width:420px){#plat-grid{grid-template-columns:1fr}}
+.pcard{background:#101a30;border:1px solid var(--line);border-right:3px solid var(--pc);border-radius:14px;padding:12px 14px}
+.picon{margin-bottom:6px;line-height:0}
+.pname{font-weight:800;font-size:15px;margin-bottom:8px}
+.prow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:3px}
+.prow b{color:var(--txt);font-variant-numeric:tabular-nums}
+.pnote{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.6}
+.sheet-close,#psheet-close{
+  width:100%;margin-top:6px;padding:11px;border-radius:12px;
+  background:#1a2438;color:var(--txt);border:1px solid var(--line);
+  font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+}
