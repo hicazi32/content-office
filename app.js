@@ -145,67 +145,69 @@ function deskUnit(a) {
   const hair = a.hair || '#241a12';
   const style = a.hairStyle || 'cap';
   const pants = shade(a.color, .38);
+  // lower body (shoes + legs) paints BEFORE the desk so the desk occludes it
+  const lowSVG =
+    lbox(a.x, a.y, a.rot, -8, 17, 0, 5, 8, 3, '#10141f', 'shoe') +
+    lbox(a.x, a.y, a.rot, 3, 17, 0, 5, 8, 3, '#10141f', 'shoe') +
+    lbox(a.x, a.y, a.rot, -8, 21, 3, 5.5, 12, 9, pants, 'leg') +
+    lbox(a.x, a.y, a.rot, 2.5, 21, 3, 5.5, 12, 9, pants, 'leg');
+  parts.push({ ord: 1.5, svg: `<g class="char">${lowSVG}</g>` });
   let charSVG =
-    // shoes under the desk + seated legs
-    lbox(a.x, a.y, a.rot, -8, 12, 0, 5, 8, 3, '#10141f', 'shoe') +
-    lbox(a.x, a.y, a.rot, 3, 12, 0, 5, 8, 3, '#10141f', 'shoe') +
-    lbox(a.x, a.y, a.rot, -8, 16, 3, 5.5, 12, 9, pants, 'leg') +
-    lbox(a.x, a.y, a.rot, 2.5, 16, 3, 5.5, 12, 9, pants, 'leg') +
-    // torso + collar + neck
-    lbox(a.x, a.y, a.rot, -10, 20, 16, 20, 13, 26, torso, 'torso') +
-    lbox(a.x, a.y, a.rot, -11, 19, 41.5, 22, 15, 1.8, shade(a.color, .9), 'collar') +
-    lbox(a.x, a.y, a.rot, -2.5, 24.5, 43, 5, 4.5, 2.5, shade(a.skin, .92), 'neck') +
+    // torso + collar + neck (seated on the chair, behind the desk)
+    lbox(a.x, a.y, a.rot, -10, 25, 16, 20, 13, 26, torso, 'torso') +
+    lbox(a.x, a.y, a.rot, -11, 24, 41.5, 22, 15, 1.8, shade(a.color, .9), 'collar') +
+    lbox(a.x, a.y, a.rot, -2.5, 29.5, 43, 5, 4.5, 2.5, shade(a.skin, .92), 'neck') +
     `<g class="armL">` +
-      lbox(a.x, a.y, a.rot, -9, 8, 34, 4.5, 15, 4, torso) +
+      lbox(a.x, a.y, a.rot, -9, 10, 34, 4.5, 15, 4, torso) +
       lbox(a.x, a.y, a.rot, -9, 5, 34, 4.5, 3.5, 3.5, a.skin) +
     `</g>` +
     `<g class="armR">` +
-      lbox(a.x, a.y, a.rot, 4.5, 8, 34, 4.5, 15, 4, torso) +
+      lbox(a.x, a.y, a.rot, 4.5, 10, 34, 4.5, 15, 4, torso) +
       lbox(a.x, a.y, a.rot, 4.5, 5, 34, 4.5, 3.5, 3.5, a.skin) +
     `</g>` +
     // head
-    lbox(a.x, a.y, a.rot, -7.5, 19, 44, 15, 15, 14, a.skin, 'head');
+    lbox(a.x, a.y, a.rot, -7.5, 24, 44, 15, 15, 14, a.skin, 'head');
   // hair styles
   if (style === 'buzz') {
-    charSVG += lbox(a.x, a.y, a.rot, -7.8, 18.8, 56.5, 15.6, 15.6, 1.6, hair, 'hair');
+    charSVG += lbox(a.x, a.y, a.rot, -7.8, 23.8, 56.5, 15.6, 15.6, 1.6, hair, 'hair');
   } else {
-    charSVG += lbox(a.x, a.y, a.rot, -8, 18.5, 56.5, 16, 16, 3, hair, 'hair');
+    charSVG += lbox(a.x, a.y, a.rot, -8, 23.5, 56.5, 16, 16, 3, hair, 'hair');
     if (style === 'full') {
-      charSVG += lbox(a.x, a.y, a.rot, -8.6, 19, 50, 1.8, 15, 7, hair, 'hairside') +
-                 lbox(a.x, a.y, a.rot, 6.8, 19, 50, 1.8, 15, 7, hair, 'hairside');
+      charSVG += lbox(a.x, a.y, a.rot, -8.6, 24, 50, 1.8, 15, 7, hair, 'hairside') +
+                 lbox(a.x, a.y, a.rot, 6.8, 24, 50, 1.8, 15, 7, hair, 'hairside');
     }
     if (style === 'bun') {
-      charSVG += lbox(a.x, a.y, a.rot, -3, 33.5, 56, 6, 4.5, 5, hair, 'bun');
+      charSVG += lbox(a.x, a.y, a.rot, -3, 38.5, 56, 6, 4.5, 5, hair, 'bun');
     }
   }
   if (a.rot === 0) {
     // seen from behind: hair down the back of the head
-    charSVG += lbox(a.x, a.y, a.rot, -7.5, 33, 46, 15, 1.5, 11, hair, 'hairback');
+    charSVG += lbox(a.x, a.y, a.rot, -7.5, 38, 46, 15, 1.5, 11, hair, 'hairback');
   } else {
     // facing the viewer: fringe, brows, eyes, nose
-    charSVG += lbox(a.x, a.y, a.rot, -7.5, 18.2, 54, 15, 1.6, 3, hair, 'fringe') +
-               lbox(a.x, a.y, a.rot, -5.2, 17.8, 52.6, 3, 1, 1, hair, 'brow') +
-               lbox(a.x, a.y, a.rot, 2.2, 17.8, 52.6, 3, 1, 1, hair, 'brow') +
-               lbox(a.x, a.y, a.rot, -5, 17.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeL') +
-               lbox(a.x, a.y, a.rot, 2.4, 17.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeR') +
-               lbox(a.x, a.y, a.rot, -1.1, 17.7, 47.2, 2.2, 1.1, 2.2, shade(a.skin, .82), 'nose');
+    charSVG += lbox(a.x, a.y, a.rot, -7.5, 23.2, 54, 15, 1.6, 3, hair, 'fringe') +
+               lbox(a.x, a.y, a.rot, -5.2, 22.8, 52.6, 3, 1, 1, hair, 'brow') +
+               lbox(a.x, a.y, a.rot, 2.2, 22.8, 52.6, 3, 1, 1, hair, 'brow') +
+               lbox(a.x, a.y, a.rot, -5, 22.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeL') +
+               lbox(a.x, a.y, a.rot, 2.4, 22.9, 50, 2.6, 1.2, 2.6, '#17110c', 'eyeR') +
+               lbox(a.x, a.y, a.rot, -1.1, 22.7, 47.2, 2.2, 1.1, 2.2, shade(a.skin, .82), 'nose');
     if (a.glasses) {
-      charSVG += lbox(a.x, a.y, a.rot, -6.6, 17.55, 49.4, 4.6, .9, 3.8, '#0c1018', 'lens') +
-                 lbox(a.x, a.y, a.rot, 2, 17.55, 49.4, 4.6, .9, 3.8, '#0c1018', 'lens') +
-                 lbox(a.x, a.y, a.rot, -2, 17.6, 50.6, 4, .8, .9, '#0c1018', 'bridge');
+      charSVG += lbox(a.x, a.y, a.rot, -6.6, 22.55, 49.4, 4.6, .9, 3.8, '#0c1018', 'lens') +
+                 lbox(a.x, a.y, a.rot, 2, 22.55, 49.4, 4.6, .9, 3.8, '#0c1018', 'lens') +
+                 lbox(a.x, a.y, a.rot, -2, 22.6, 50.6, 4, .8, .9, '#0c1018', 'bridge');
     }
   }
   if (a.headphones) {
-    charSVG += lbox(a.x, a.y, a.rot, -7.5, 24, 59, 15, 5.5, 2.2, '#171d2e', 'hp-band') +
-               lbox(a.x, a.y, a.rot, -10.5, 23, 48.5, 3.2, 7.5, 8, '#171d2e', 'hp-cup') +
-               lbox(a.x, a.y, a.rot, 7.3, 23, 48.5, 3.2, 7.5, 8, '#171d2e', 'hp-cup') +
-               lbox(a.x, a.y, a.rot, -10.9, 24.5, 50.5, 1, 4.5, 4, a.color, 'hp-dot') +
-               lbox(a.x, a.y, a.rot, 9.9, 24.5, 50.5, 1, 4.5, 4, a.color, 'hp-dot');
+    charSVG += lbox(a.x, a.y, a.rot, -7.5, 29, 59, 15, 5.5, 2.2, '#171d2e', 'hp-band') +
+               lbox(a.x, a.y, a.rot, -10.5, 28, 48.5, 3.2, 7.5, 8, '#171d2e', 'hp-cup') +
+               lbox(a.x, a.y, a.rot, 7.3, 28, 48.5, 3.2, 7.5, 8, '#171d2e', 'hp-cup') +
+               lbox(a.x, a.y, a.rot, -10.9, 29.5, 50.5, 1, 4.5, 4, a.color, 'hp-dot') +
+               lbox(a.x, a.y, a.rot, 9.9, 29.5, 50.5, 1, 4.5, 4, a.color, 'hp-dot');
   }
   parts.push({ ord: 6, svg: `<g class="char">${charSVG}</g>` });
 
   // typing dots above head
-  const [tx, ty] = P(a.x, a.y + (a.rot === 180 ? -26 : 26), 76);
+  const [tx, ty] = P(a.x, a.y + (a.rot === 180 ? -31 : 31), 76);
   parts.push({ ord: 7, svg: `<g class="typing" transform="translate(${tx},${ty})">
     <circle class="t1" cx="-8" cy="0" r="2.4"/><circle class="t2" cx="0" cy="0" r="2.4"/><circle class="t3" cx="8" cy="0" r="2.4"/>
   </g>` });
@@ -358,14 +360,25 @@ function buildScene() {
   // whiteboard with a chart on the left wall
   out += `<polygon points="${facePts([[fx,250,55],[fx,372,55],[fx,372,125],[fx,250,125]])}" fill="#233047"/>`;
   out += `<polygon points="${facePts([[fx,256,60],[fx,366,60],[fx,366,120],[fx,256,120]])}" fill="#dfe7f2"/>`;
-  const wb = (y, z) => P(fx, y, z);
-  const bars = [[272, 14, '#22d3ee'], [292, 22, '#34d399'], [312, 18, '#f59e0b'], [332, 28, '#fb7185']];
-  for (const [by, bh, bc] of bars) {
-    const [b1x, b1y] = wb(by, 62), [b2x, b2y] = wb(by + 12, 62), [b3x, b3y] = wb(by + 12, 62 + bh), [b4x, b4y] = wb(by, 62 + bh);
-    out += `<polygon points="${b1x},${b1y} ${b2x},${b2y} ${b3x},${b3y} ${b4x},${b4y}" fill="${bc}" opacity=".9"/>`;
+  // live chart in the board's wall plane: animated bars, marching trend line, ticking counter
+  const [wbx, wby] = P(fx, 366, 120);
+  const wbBars = [[14, '#22d3ee', '20;36;24;32;20', '4.6s'], [34, '#34d399', '30;16;34;22;30', '5.4s'], [54, '#f59e0b', '16;28;14;30;16', '3.9s'], [74, '#fb7185', '26;38;22;34;26', '5.9s']];
+  let wbSVG = `<g transform="matrix(0.8660254,-0.5,0,1,${wbx},${wby})">`;
+  wbSVG += `<circle class="wb-live" cx="7" cy="15" r="2.8" fill="#e0556a"/>`;
+  wbSVG += `<text direction="ltr" x="13" y="18" font-size="8" font-weight="700" fill="#b3384e">مباشر</text>`;
+  wbSVG += `<text direction="ltr" id="wb-count" x="102" y="21" text-anchor="end" font-size="11" font-weight="800" fill="#1e293b">12,480</text>`;
+  for (const [bu, bc, vals, dur] of wbBars) {
+    const hs = vals.split(';').map(Number);
+    const ys = hs.map(h => 54 - h).join(';');
+    wbSVG += `<rect x="${bu}" y="${54 - hs[0]}" width="13" height="${hs[0]}" rx="1.5" fill="${bc}" opacity=".92">` +
+      `<animate attributeName="height" values="${vals}" dur="${dur}" repeatCount="indefinite"/>` +
+      `<animate attributeName="y" values="${ys}" dur="${dur}" repeatCount="indefinite"/>` +
+      `</rect>`;
   }
-  const [l1x, l1y] = wb(268, 96), [l2x, l2y] = wb(348, 108);
-  out += `<line x1="${l1x}" y1="${l1y}" x2="${l2x}" y2="${l2y}" stroke="#e0556a" stroke-width="2"/>`;
+  wbSVG += `<polyline points="6,30 26,22 46,27 66,17 86,22 104,13" fill="none" stroke="#e0556a" stroke-width="2" stroke-dasharray="5 4">` +
+    `<animate attributeName="stroke-dashoffset" from="36" to="0" dur="1.8s" repeatCount="indefinite"/></polyline>`;
+  wbSVG += `</g>`;
+  out += wbSVG;
 
   // rug under manager
   const m = AGENTS.manager;
@@ -602,6 +615,13 @@ function tickClock() {
     hrH.setAttribute('transform', `rotate(${h * 30 + m * 0.5})`);
   }
 }
+
+let wbCount = 12480;
+setInterval(() => {
+  wbCount += 1 + Math.floor(Math.random() * 6);
+  const el = document.getElementById('wb-count');
+  if (el) el.textContent = wbCount.toLocaleString('en-US');
+}, 2400);
 
 buildScene();
 applyStatus(FALLBACK_STATUS);
