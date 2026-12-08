@@ -33,17 +33,29 @@ const AGENTS = {
 };
 
 const FALLBACK_STATUS = {
-  updated_at: '2026-12-07T13:30:00+03:00',
+  updated_at: '2026-12-08T22:30:00+03:00',
   agents: {
     trends:     { state: 'active', task: 'مسح الترندات اليومي', last_output: 'تقرير ترندات جاهز لدى المدير', updated_at: '2026-12-07T13:30:00+03:00' },
-    analysis:   { state: 'idle', task: 'بانتظار نتائج أول منشور', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    creative:   { state: 'idle', task: 'بانتظار أول بريف', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    montage:    { state: 'idle', task: 'بانتظار أول سكربت', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    direction:  { state: 'idle', task: 'بانتظار أول بريف إخراج', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    quality:    { state: 'idle', task: 'بانتظار أول مسودة', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    publishing: { state: 'idle', task: 'بانتظار اعتماد المنشور الأول', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    account:    { state: 'idle', task: 'بانتظار أول طلب تعديل', last_output: 'لم تبدأ مهمة بعد', updated_at: '2026-12-07T13:30:00+03:00' },
-    manager:    { state: 'active', task: 'متابعة سير العمل', last_output: 'تم تشكيل الفريق: 9 وكلاء + مدير', updated_at: '2026-12-07T13:30:00+03:00' },
+    analysis:   { state: 'idle', task: 'بانتظار نتائج أول منشور', last_output: 'ترتيب المواضيع الخمسة جاهز', updated_at: '2026-12-07T13:30:00+03:00' },
+    creative:   { state: 'idle', task: 'بانتظار أول بريف', last_output: '5 سكريبتات معتمدة من المستخدم', updated_at: '2026-12-07T13:30:00+03:00',
+                  scheduled: { count: 4, titles: ['ريل ٢ — سكريبت معتمد', 'ريل ٣ — سكريبت معتمد', 'ريل ٤ — سكريبت معتمد', 'ريل ٥ — سكريبت معتمد'] } },
+    montage:    { state: 'active', task: 'بناء الريلات 2-5 بنفس أسلوب ريل 1 المعتمد', last_output: 'ريل 1 المعتمد جاهز', updated_at: '2026-12-07T16:29:00+03:00',
+                  last_edit: 'ريل ١ v6 — النسخة المعتمدة',
+                  scheduled: { count: 4, titles: ['ريل ٢ — قيد الإنتاج', 'ريل ٣ — قيد الإنتاج', 'ريل ٤ — قيد الإنتاج', 'ريل ٥ — قيد الإنتاج'] } },
+    direction:  { state: 'idle', task: 'بانتظار أول بريف إخراج', last_output: 'سلّم شخصية كاملة الجسم ب4 وضعيات + 4 حالات فم بمنظرين', updated_at: '2026-12-07T16:27:00+03:00' },
+    quality:    { state: 'active', task: 'مراجعة الريلات 2-5 عند وصولها', last_output: 'مراجعة ريل 1 v6 الشاملة', updated_at: '2026-12-07T16:29:00+03:00' },
+    publishing: { state: 'active', task: 'نشر الريلات المجدولة على المنصات', last_output: 'نشر ريل 1 على فيسبوك', updated_at: '2026-12-07T16:30:00+03:00',
+                  last_published: 'ريل ١ — فيسبوك (٧ كانون الأول ٢٠٢٦)' },
+    account:    { state: 'idle', task: 'بانتظار أول طلب تعديل', last_output: 'انضم للفريق: مسؤول تعديلات وحذف المنشورات وإعدادات الصفحة', updated_at: '2026-12-07T19:33:00+03:00' },
+    manager:    { state: 'active', task: 'متابعة الإنتاج الكامل بعد اعتماد النموذج', last_output: 'ريل 1 النموذج اعتُمد من حسن', updated_at: '2026-12-07T16:29:00+03:00',
+                  scheduled: { count: 4, titles: ['ريل ٢ — قيد الإنتاج', 'ريل ٣ — قيد الإنتاج', 'ريل ٤ — قيد الإنتاج', 'ريل ٥ — قيد الإنتاج'] } },
+  },
+  platforms: {
+    facebook:  { name: 'فيسبوك',   posts: 6, views: null, audience: 2, note: '٣ ريلات + منشورات تعريفية' },
+    tiktok:    { name: 'تيك توك',   posts: 0, views: null, audience: 0, note: 'بانتظار أول نشر' },
+    instagram: { name: 'إنستغرام', posts: 0, views: null, audience: 0, note: 'حساب جديد' },
+    x:         { name: 'إكس',      posts: 0, views: null, audience: 0, note: 'حساب جديد' },
+    threads:   { name: 'ثريدز',    posts: 0, views: null, audience: 0, note: 'حساب جديد' },
   },
 };
 
@@ -280,6 +292,67 @@ const FLOOR = { x: -30, y: -30, w: 660, h: 520 };
 const WALL_H = 150;
 let baseVB = null, vb = null;
 
+/* ---------- whiteboard screens: live chart + per-platform rotation ---------- */
+function wbChartScreen() {
+  const wbBars = [[14, '#22d3ee', '20;36;24;32;20', '4.6s'], [34, '#34d399', '30;16;34;22;30', '5.4s'], [54, '#f59e0b', '16;28;14;30;16', '3.9s'], [74, '#fb7185', '26;38;22;34;26', '5.9s']];
+  let s = `<circle class="wb-live" cx="7" cy="15" r="2.8" fill="#e0556a"/>`;
+  s += `<text direction="ltr" x="13" y="18" font-size="8" font-weight="700" fill="#b3384e">مباشر</text>`;
+  s += `<text direction="ltr" id="wb-count" x="102" y="21" text-anchor="end" font-size="11" font-weight="800" fill="#1e293b">${wbCount.toLocaleString('en-US')}</text>`;
+  for (const [bu, bc, vals, dur] of wbBars) {
+    const hs = vals.split(';').map(Number);
+    const ys = hs.map(h => 54 - h).join(';');
+    s += `<rect x="${bu}" y="${54 - hs[0]}" width="13" height="${hs[0]}" rx="1.5" fill="${bc}" opacity=".92">` +
+      `<animate attributeName="height" values="${vals}" dur="${dur}" repeatCount="indefinite"/>` +
+      `<animate attributeName="y" values="${ys}" dur="${dur}" repeatCount="indefinite"/>` +
+      `</rect>`;
+  }
+  s += `<polyline points="6,30 26,22 46,27 66,17 86,22 104,13" fill="none" stroke="#e0556a" stroke-width="2" stroke-dasharray="5 4">` +
+    `<animate attributeName="stroke-dashoffset" from="36" to="0" dur="1.8s" repeatCount="indefinite"/></polyline>`;
+  return s;
+}
+
+const PLATFORMS = [
+  { key: 'facebook',  name: 'فيسبوك',   neon: '#4a9eda' },
+  { key: 'tiktok',    name: 'تيك توك',   neon: '#25f4ee' },
+  { key: 'instagram', name: 'إنستغرام', neon: '#e0559a' },
+  { key: 'x',         name: 'إكس',      neon: '#e8eefb' },
+  { key: 'threads',   name: 'ثريدز',    neon: '#c9d4ea' },
+];
+
+function glyphSVG(key, dark) {
+  const ink = dark ? '#f2f6ff' : '#0f172a';
+  if (key === 'facebook') return `<rect x="1" y="1" width="22" height="22" rx="5" fill="#1877f2"/><text x="12.5" y="17.5" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Arial, sans-serif">f</text>`;
+  if (key === 'tiktok') return `<g fill="none" stroke-linecap="round" stroke-width="3"><path d="M15 4.5v9a4.5 4.5 0 1 1-3-4.3" stroke="#fe2c55" transform="translate(.9,.9)"/><path d="M15 4.5v9a4.5 4.5 0 1 1-3-4.3" stroke="#25f4ee" transform="translate(-.9,-.9)"/><path d="M15 4.5v9a4.5 4.5 0 1 1-3-4.3" stroke="${ink}"/><path d="M15 4.5c.6 2.6 2.2 4.2 4.8 4.7" stroke="${ink}"/></g>`;
+  if (key === 'instagram') return `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#d62976" stroke-width="2.4"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="#d62976" stroke-width="2.4"/><circle cx="17.4" cy="6.6" r="1.6" fill="#d62976"/>`;
+  if (key === 'x') return `<path d="M4.5 4.5l15 15M19.5 4.5l-15 15" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+  if (key === 'threads') return `<text x="12" y="18.5" text-anchor="middle" font-size="20" font-weight="800" fill="${ink}" font-family="Arial, sans-serif">@</text>`;
+  return '';
+}
+
+function wbPlatformScreen(p, d) {
+  return `<g transform="translate(13,15) scale(1.3)">${glyphSVG(p.key, false)}</g>` +
+    `<text direction="ltr" x="46" y="25" font-size="11" font-weight="800" fill="#1e293b">${d.name || p.name}</text>` +
+    `<text direction="ltr" x="46" y="40" font-size="8.5" font-weight="600" fill="#475569">منشورات: ${fmtN(d.posts)}</text>` +
+    `<text direction="ltr" x="46" y="53" font-size="8.5" font-weight="600" fill="#475569">مشاهدات: ${fmtN(d.views)}</text>`;
+}
+
+let wbScreens = [], wbIdx = 0;
+function rebuildWBScreens() {
+  wbScreens = [wbChartScreen()];
+  const pl = STATUS && STATUS.platforms;
+  if (pl) for (const p of PLATFORMS) if (pl[p.key]) wbScreens.push(wbPlatformScreen(p, pl[p.key]));
+}
+setInterval(() => {
+  const scr = document.getElementById('wb-screen');
+  if (!scr || wbScreens.length < 2) return;
+  wbIdx = (wbIdx + 1) % wbScreens.length;
+  scr.classList.add('wb-out');
+  setTimeout(() => {
+    const s2 = document.getElementById('wb-screen');
+    if (s2) { s2.innerHTML = wbScreens[wbIdx]; s2.classList.remove('wb-out'); }
+  }, 300);
+}, 6500);
+
 function buildScene() {
   let out = `<defs>
     <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="1">
@@ -362,23 +435,8 @@ function buildScene() {
   out += `<polygon points="${facePts([[fx,256,60],[fx,366,60],[fx,366,120],[fx,256,120]])}" fill="#dfe7f2"/>`;
   // live chart in the board's wall plane: animated bars, marching trend line, ticking counter
   const [wbx, wby] = P(fx, 366, 120);
-  const wbBars = [[14, '#22d3ee', '20;36;24;32;20', '4.6s'], [34, '#34d399', '30;16;34;22;30', '5.4s'], [54, '#f59e0b', '16;28;14;30;16', '3.9s'], [74, '#fb7185', '26;38;22;34;26', '5.9s']];
-  let wbSVG = `<g transform="matrix(0.8660254,-0.5,0,1,${wbx},${wby})">`;
-  wbSVG += `<circle class="wb-live" cx="7" cy="15" r="2.8" fill="#e0556a"/>`;
-  wbSVG += `<text direction="ltr" x="13" y="18" font-size="8" font-weight="700" fill="#b3384e">مباشر</text>`;
-  wbSVG += `<text direction="ltr" id="wb-count" x="102" y="21" text-anchor="end" font-size="11" font-weight="800" fill="#1e293b">12,480</text>`;
-  for (const [bu, bc, vals, dur] of wbBars) {
-    const hs = vals.split(';').map(Number);
-    const ys = hs.map(h => 54 - h).join(';');
-    wbSVG += `<rect x="${bu}" y="${54 - hs[0]}" width="13" height="${hs[0]}" rx="1.5" fill="${bc}" opacity=".92">` +
-      `<animate attributeName="height" values="${vals}" dur="${dur}" repeatCount="indefinite"/>` +
-      `<animate attributeName="y" values="${ys}" dur="${dur}" repeatCount="indefinite"/>` +
-      `</rect>`;
-  }
-  wbSVG += `<polyline points="6,30 26,22 46,27 66,17 86,22 104,13" fill="none" stroke="#e0556a" stroke-width="2" stroke-dasharray="5 4">` +
-    `<animate attributeName="stroke-dashoffset" from="36" to="0" dur="1.8s" repeatCount="indefinite"/></polyline>`;
-  wbSVG += `</g>`;
-  out += wbSVG;
+  out += `<g transform="matrix(0.8660254,-0.5,0,1,${wbx},${wby})"><g id="wb-screen">${wbChartScreen()}</g></g>`;
+  out += `<polygon class="wb-hit" points="${facePts([[fx,250,55],[fx,372,55],[fx,372,125],[fx,250,125]])}" fill="rgba(0,0,0,0)" pointer-events="all"/>`;
 
   // rug under manager
   const m = AGENTS.manager;
@@ -442,6 +500,10 @@ function buildScene() {
       hit.addEventListener('click', ev => { if (!moved) openSheet(key); });
     }
   });
+
+  // whiteboard hit area
+  const wbHit = svg.querySelector('.wb-hit');
+  if (wbHit) wbHit.addEventListener('click', () => { if (!moved) openPlatforms(); });
 
   // HTML plates
   platesLayer.innerHTML = Object.entries(AGENTS).map(([key, a]) =>
@@ -542,6 +604,7 @@ function trunc(s, n) { s = s || ''; return s.length > n ? s.slice(0, n - 1) + '�
 
 function applyStatus(data) {
   STATUS = data;
+  rebuildWBScreens();
   let active = 0;
   for (const [key] of Object.entries(AGENTS)) {
     const st = (data.agents && data.agents[key]) || { state: 'idle', task: '—' };
@@ -595,12 +658,45 @@ function openSheet(key) {
   document.getElementById('sheet-task').textContent = st.task || '—';
   document.getElementById('sheet-output').textContent = st.last_output || '—';
   document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) : '—';
+  const sch = st.scheduled;
+  const rowS = document.getElementById('row-sched');
+  if (sch && (sch.count != null || (sch.titles && sch.titles.length))) {
+    document.getElementById('sheet-sched-count').textContent = sch.count != null ? sch.count : '';
+    document.getElementById('sheet-sched-list').innerHTML = (sch.titles || []).map(t => `<li>${t}</li>`).join('');
+    rowS.classList.remove('hidden');
+  } else rowS.classList.add('hidden');
+  const rowE = document.getElementById('row-edit');
+  if (st.last_edit) { document.getElementById('sheet-edit').textContent = st.last_edit; rowE.classList.remove('hidden'); } else rowE.classList.add('hidden');
+  const rowP = document.getElementById('row-pub');
+  if (st.last_published) { document.getElementById('sheet-pub').textContent = st.last_published; rowP.classList.remove('hidden'); } else rowP.classList.add('hidden');
   sheet.classList.remove('hidden');
   overlay.classList.remove('hidden');
 }
 function closeSheet() { sheet.classList.add('hidden'); overlay.classList.add('hidden'); }
-overlay.addEventListener('click', closeSheet);
+overlay.addEventListener('click', () => { closeSheet(); closePlatforms(); });
 document.getElementById('sheet-close').addEventListener('click', closeSheet);
+
+/* ---------- platforms sheet ---------- */
+const psheet = document.getElementById('psheet');
+function fmtN(n) { return (n === null || n === undefined || isNaN(Number(n))) ? '—' : Number(n).toLocaleString('en-US'); }
+function openPlatforms() {
+  const pl = (STATUS && STATUS.platforms) || {};
+  document.getElementById('plat-grid').innerHTML = PLATFORMS.map(p => {
+    const d = pl[p.key] || {};
+    return `<div class="pcard" style="--pc:${p.neon}">
+      <div class="picon"><svg width="30" height="30" viewBox="0 0 24 24">${glyphSVG(p.key, true)}</svg></div>
+      <div class="pname">${d.name || p.name}</div>
+      <div class="prow"><span>منشورات</span><b>${fmtN(d.posts)}</b></div>
+      <div class="prow"><span>مشاهدات</span><b>${fmtN(d.views)}</b></div>
+      <div class="prow"><span>متابعون</span><b>${fmtN(d.audience)}</b></div>
+      ${d.note ? `<div class="pnote">${d.note}</div>` : ''}
+    </div>`;
+  }).join('');
+  psheet.classList.remove('hidden');
+  overlay.classList.remove('hidden');
+}
+function closePlatforms() { psheet.classList.add('hidden'); overlay.classList.add('hidden'); }
+document.getElementById('psheet-close').addEventListener('click', closePlatforms);
 
 /* ---------- clocks (HUD digital + wall analog) ---------- */
 function tickClock() {
@@ -629,3 +725,9 @@ poll();
 setInterval(poll, 15000);
 tickClock();
 setInterval(tickClock, 1000);
+
+// deep-link hook for previews/tests
+if (location.hash.startsWith('#open=')) {
+  const k = decodeURIComponent(location.hash.slice(6));
+  if (k === 'platforms') openPlatforms(); else if (AGENTS[k]) openSheet(k);
+}
