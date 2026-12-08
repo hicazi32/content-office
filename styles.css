@@ -161,3 +161,7 @@ body{
   #hud h1{font-size:20px}
   #sheet{max-width:520px;left:50%;right:auto;transform:translateX(-50%);width:100%;border-radius:20px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 }
+
+/* live whiteboard pulse */
+@keyframes wbPulse { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+.wb-live { animation: wbPulse 1.6s ease-in-out infinite; }
