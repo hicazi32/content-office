@@ -81,11 +81,11 @@ const platesLayer = document.getElementById('plates');
 const QP = new URLSearchParams(location.search).get('q');
 const COARSE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
 const Q = QP !== null ? +QP : (COARSE ? 0 : 1);
-const PR_CAP = Q === 0 ? 1.25 : 1.75;
+const PR_CAP = Q === 0 ? 2 : 2;
 let prNow = Math.min(window.devicePixelRatio || 1, PR_CAP);
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: Q > 0, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 } catch (e) {
   holder.innerHTML = '<div style="padding:40px 20px;text-align:center;color:#8fa1bd">تعذّر تشغيل العرض ثلاثي الأبعاد على هذا المتصفح</div>';
   throw e;
@@ -157,10 +157,10 @@ function mergeGroup(g) {
 function shade(hex, f) {
   const c = new THREE.Color(hex); c.multiplyScalar(f); return '#' + c.getHexString();
 }
-function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const ctx = c.getContext('2d'); draw(ctx, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q > 0 ? 4 : 1;
+function canvasTex(w, h, draw, s = 2) {   // canvas is s x the logical size; all drawing code keeps logical units
+  const c = document.createElement('canvas'); c.width = w * s; c.height = h * s;
+  const ctx = c.getContext('2d'); ctx.scale(s, s); draw(ctx, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
   return { c, ctx, t };
 }
 function rr(ctx, x, y, w, h, r) {
@@ -216,7 +216,6 @@ const screens = [];
 function makeScreen(a) {
   const r = canvasTex(256, 160, () => {});
   const sc = { key: a.key, color: a.color, ctx: r.ctx, tex: r.t, active: false, phase: Math.random() * 100, seed: Math.floor(Math.random() * 90) + 7, empty: !!a.empty };
-  r.t.generateMipmaps = false; r.t.minFilter = THREE.LinearFilter;
   screens.push(sc); drawScreen(sc, 0);
   return sc;
 }
@@ -486,7 +485,7 @@ function buildOffice(dx, agents, o) {
   // whiteboard
   box(root, .3, 7.6, 12.6, '#233047', .2, 8.8, 34, { cast: false });
   if (!o.empty) {
-    const cv = canvasTex(512, 288, () => {}); wb.ctx = cv.ctx; wb.tex = cv.t; cv.t.generateMipmaps = false; cv.t.minFilter = THREE.LinearFilter; drawWhiteboard(0);
+    const cv = canvasTex(512, 288, () => {}); wb.ctx = cv.ctx; wb.tex = cv.t; drawWhiteboard(0);
     const bm = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.75), new THREE.MeshBasicMaterial({ map: cv.t, toneMapped: false }));
     bm.position.set(.37, 8.8, 34); bm.rotation.y = Math.PI / 2; bm.userData.key = '__wb'; root.add(bm); hitMeshes.push(bm);
   } else {
@@ -759,7 +758,7 @@ function frame() {
   const nowMs = performance.now();
   if (lastMs) { const d = nowMs - lastMs; if (d < 250) { accMs += d; accN++; } }
   lastMs = nowMs;
-  if (accN >= 45) { const avg = accMs / accN; accMs = 0; accN = 0; if (avg > 26 && prNow > .75) { prNow = Math.max(.75, prNow - .2); resize(); } }
+  if (accN >= 45) { const avg = accMs / accN; accMs = 0; accN = 0; if (avg > 30 && prNow > 1.25) { prNow = Math.max(1.25, prNow - .15); resize(); } }
 }
 let lastMs = 0, accMs = 0, accN = 0, firstFrames = 3;
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redrawOnFonts.forEach(f => f()));
