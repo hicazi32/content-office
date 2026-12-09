@@ -39,18 +39,10 @@ const FALLBACK_STATUS = {
                   scheduled: { count: 4, titles: ['ريل ٢ — قيد الإنتاج', 'ريل ٣ — قيد الإنتاج', 'ريل ٤ — قيد الإنتاج', 'ريل ٥ — قيد الإنتاج'] } },
     direction:  { state: 'idle', task: 'بانتظار أول بريف إخراج', last_output: 'سلّم شخصية كاملة الجسم ب4 وضعيات + 4 حالات فم بمنظرين', updated_at: '2026-12-07T16:27:00+03:00' },
     quality:    { state: 'active', task: 'مراجعة الريلات 2-5 عند وصولها', last_output: 'مراجعة ريل 1 v6 الشاملة', updated_at: '2026-12-07T16:29:00+03:00' },
-    publishing: { state: 'active', task: 'نشر الريلات المجدولة على المنصات', last_output: 'نشر ريل 1 على فيسبوك', updated_at: '2026-12-07T16:30:00+03:00',
-                  last_published: 'ريل ١ — فيسبوك (٧ كانون الأول ٢٠٢٦)' },
+    publishing: { task: 'نشر الريلات المجدولة على المنصات' },
     account:    { state: 'idle', task: 'بانتظار أول طلب تعديل', last_output: 'انضم للفريق: مسؤول تعديلات وحذف المنشورات وإعدادات الصفحة', updated_at: '2026-12-07T19:33:00+03:00' },
     manager:    { state: 'active', task: 'متابعة الإنتاج الكامل بعد اعتماد النموذج', last_output: 'ريل 1 النموذج اعتُمد من حسن', updated_at: '2026-12-07T16:29:00+03:00',
                   scheduled: { count: 4, titles: ['ريل ٢ — قيد الإنتاج', 'ريل ٣ — قيد الإنتاج', 'ريل ٤ — قيد الإنتاج', 'ريل ٥ — قيد الإنتاج'] } },
-  },
-  platforms: {
-    facebook:  { name: 'فيسبوك',   posts: 6, views: null, audience: 2, note: '٣ ريلات + منشورات تعريفية' },
-    tiktok:    { name: 'تيك توك',   posts: 0, views: null, audience: 0, note: 'بانتظار أول نشر' },
-    instagram: { name: 'إنستغرام', posts: 0, views: null, audience: 0, note: 'حساب جديد' },
-    x:         { name: 'إكس',      posts: 0, views: null, audience: 0, note: 'حساب جديد' },
-    threads:   { name: 'ثريدز',    posts: 0, views: null, audience: 0, note: 'حساب جديد' },
   },
 };
 
@@ -72,6 +64,10 @@ function glyphSVG(key, dark) {
   return '';
 }
 
+
+/* ---------- live account data (data/live.json, written by the publishing agent from its real account reads) ---------- */
+let LIVE = { state: 'missing' };            // { state:'missing' } | { state:'ok', read_at, by:{key:platform} }
+const LIVE_STALE_MS = 12 * 3600e3;          // a platform read older than this is shown as stale
 
 /* ---------- renderer / scene ---------- */
 const wrap = document.querySelector('.scene-wrap');
@@ -416,35 +412,39 @@ function glyphCanvas(ctx, key, x, y, s) {
 function drawWhiteboard(t) {
   const ctx = wb.ctx, W = 512, H = 288;
   ctx.fillStyle = '#dfe7f2'; ctx.fillRect(0, 0, W, H);
-  const pl = STATUS && STATUS.platforms;
-  const screensList = ['chart'];
-  if (pl) for (const p of PLATFORMS) if (pl[p.key]) screensList.push(p);
+  const have = LIVE.state === 'ok' ? PLATFORMS.filter(p => LIVE.by[p.key]) : [];
+  const screensList = ['chart', ...have];
   const slot = Math.floor(t / 6.5) % screensList.length;
   const cur = screensList[slot];
   ctx.textAlign = 'left'; ctx.direction = 'ltr';
   if (cur === 'chart') {
-    // bars = posts per platform exactly as typed in status.json (manual entry, not read from the accounts)
-    const ps = pl ? PLATFORMS.filter(p => pl[p.key]).slice(0, 5) : [];
-    const total = ps.reduce((n, p) => n + (Number(pl[p.key].posts) || 0), 0);
+    // bars = posts per platform from the last real account read; no read or null = grey stub marked غير متوفر
+    const rows = PLATFORMS.map(p => ({ p, v: LIVE.state === 'ok' ? liveVal(LIVE.by[p.key], 'posts').v : null }));
+    const known = rows.filter(r => r.v !== null);
     ctx.textAlign = 'right'; ctx.direction = 'rtl';
     ctx.fillStyle = '#1e293b'; ctx.font = '800 30px Tajawal, sans-serif'; ctx.fillText('المنشورات حسب المنصة', W - 28, 44);
-    ctx.fillStyle = '#64748b'; ctx.font = '700 22px Tajawal, sans-serif'; ctx.fillText('أرقام مُدخلة يدوياً، وليست من الحسابات مباشرة', W - 28, 74);
-    ctx.textAlign = 'left'; ctx.direction = 'ltr'; ctx.fillStyle = '#1e293b'; ctx.font = '800 44px Tajawal, sans-serif'; ctx.fillText(String(total), 30, 62);
-    const base = H - 52, mx = Math.max(1, ...ps.map(p => Number(pl[p.key].posts) || 0)), bw = 62, gap = (W - 60 - bw * ps.length) / Math.max(1, ps.length - 1);
-    ps.forEach((p, i) => {
-      const n = Number(pl[p.key].posts) || 0, hh = n ? 14 + (n / mx) * 110 : 5, x = 30 + i * (bw + gap);
-      ctx.fillStyle = n ? p.neon : '#b8c2d3'; rr(ctx, x, base - hh, bw, hh, 6); ctx.fill();
-      ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center'; ctx.direction = 'ltr'; ctx.font = '800 24px Tajawal, sans-serif'; ctx.fillText(String(n), x + bw / 2, base - hh - 8);
-      ctx.fillStyle = '#475569'; ctx.direction = 'rtl'; ctx.font = '700 22px Tajawal, sans-serif'; ctx.fillText(pl[p.key].name || p.name, x + bw / 2, base + 30);
+    ctx.fillStyle = LIVE.state === 'ok' && !liveStale() ? '#64748b' : '#b45309'; ctx.font = '700 22px Tajawal, sans-serif';
+    ctx.fillText(LIVE.state === 'ok' ? ('آخر قراءة من الحسابات ' + ageText(ageIso(LIVE.read_at)) + (liveStale() ? ' (قديمة)' : '')) : 'لا توجد قراءة من الحسابات بعد', W - 28, 74);
+    ctx.textAlign = 'left'; ctx.direction = 'rtl'; ctx.fillStyle = '#1e293b'; ctx.font = '800 ' + (known.length ? 44 : 26) + 'px Tajawal, sans-serif';
+    ctx.fillText(known.length ? String(known.reduce((n, r) => n + r.v, 0)) : 'غير متوفر', 30, known.length ? 62 : 56);
+    const base = H - 52, mx = Math.max(1, ...known.map(r => r.v)), bw = 62, gap = (W - 60 - bw * rows.length) / Math.max(1, rows.length - 1);
+    rows.forEach(({ p, v }, i) => {
+      const hh = v === null ? 5 : (v ? 14 + (v / mx) * 110 : 5), x = 30 + i * (bw + gap);
+      ctx.fillStyle = v ? p.neon : '#b8c2d3'; rr(ctx, x, base - hh, bw, hh, 6); ctx.fill();
+      ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.font = (v === null ? '700 17px' : '800 24px') + ' Tajawal, sans-serif';
+      ctx.fillText(v === null ? 'غير متوفر' : String(v), x + bw / 2, base - hh - 8);
+      ctx.fillStyle = '#475569'; ctx.font = '700 22px Tajawal, sans-serif'; ctx.fillText(p.name, x + bw / 2, base + 30);
     });
   } else {
-    const d = pl[cur.key];
+    const d = LIVE.by[cur.key];
     glyphCanvas(ctx, cur.key, 36, 40, 120);
     ctx.fillStyle = '#1e293b'; ctx.font = '800 56px Tajawal, sans-serif'; ctx.textAlign = 'left'; ctx.direction = 'rtl';
-    ctx.fillText(d.name || cur.name, 190, 112);
+    ctx.fillText(cur.name, 190, 112);
     ctx.fillStyle = '#475569'; ctx.font = '700 40px Tajawal, sans-serif';
-    ctx.fillText('منشورات: ' + fmtNA(d.posts), 190, 176); ctx.fillText('مشاهدات: ' + fmtNA(d.views), 190, 226);
-    ctx.fillStyle = '#64748b'; ctx.font = '700 22px Tajawal, sans-serif'; ctx.fillText('إدخال يدوي', 190, 266);
+    ctx.fillText('منشورات: ' + liveFmt(liveVal(d, 'posts')), 190, 176); ctx.fillText('مشاهدات: ' + liveFmt(liveVal(d, 'views')), 190, 226);
+    const stale = platStale(d);
+    ctx.fillStyle = stale ? '#b45309' : '#64748b'; ctx.font = '700 22px Tajawal, sans-serif';
+    ctx.fillText('قراءة ' + ageText(ageIso(platRead(d))) + (stale ? ' (قديمة)' : ''), 190, 266);
   }
   wb.tex.needsUpdate = true;
 }
@@ -633,12 +633,62 @@ function ageText(ms) {
   const h = Math.floor(m / 60); if (h < 48) return 'قبل ' + h + ' ساعة';
   return 'قبل ' + Math.floor(h / 24) + ' يوم';
 }
-function fmtNA(n) { return (n === null || n === undefined || isNaN(Number(n))) ? 'غير متاح' : Number(n).toLocaleString('en-US'); }
+const NA = 'غير متوفر';
+function ageIso(iso) { return iso ? Date.now() - new Date(iso).getTime() : Infinity; }
+function liveVal(obj, f) {   // a number is only a number if it is finite; { value, read_at } carries its own read time
+  if (!obj) return { v: null, at: null };
+  let x = obj[f], at = null;
+  if (x && typeof x === 'object' && !Array.isArray(x)) { at = x.read_at || null; x = x.value; }
+  if (!at && obj.field_read_at && obj.field_read_at[f]) at = obj.field_read_at[f];
+  return { v: (typeof x === 'number' && isFinite(x)) ? x : null, at };
+}
+function liveFmt(o) { return o.v === null ? NA : o.v.toLocaleString('en-US'); }
+function platRead(obj) { return (obj && obj.read_at) || LIVE.read_at || null; }
+function platStale(obj) { return ageIso(platRead(obj)) > LIVE_STALE_MS; }
+function liveStale() { return LIVE.state !== 'ok' || ageIso(LIVE.read_at) > LIVE_STALE_MS; }
+const pkeyOf = o => { const k = String(o.platform || o.key || '').toLowerCase(); return k === 'twitter' ? 'x' : k; };
+function normalizeLive(d) {
+  const by = {}; const src = d && d.platforms;
+  if (Array.isArray(src)) src.forEach(o => { if (o && pkeyOf(o)) by[pkeyOf(o)] = o; });
+  else if (src && typeof src === 'object') Object.entries(src).forEach(([k, o]) => { if (o) by[pkeyOf(Object.assign({ key: k }, o))] = o; });
+  const reads = Object.values(by).map(o => o.read_at).filter(Boolean).sort();
+  return { state: 'ok', read_at: (d && d.read_at) || reads[reads.length - 1] || null, by, agent: d && d.agent };
+}
+async function pollLive() {
+  try {
+    const r = await fetch('data/live.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    LIVE = normalizeLive(await r.json());
+  } catch (e) { LIVE = { state: 'missing' }; }
+  applyStatus(STATUS);
+  if (!psheet.classList.contains('hidden')) openPlatforms();
+  if (curSheetKey && !sheet.classList.contains('hidden')) openSheet(curSheetKey);
+}
+/* the publishing agent's status comes only from data/live.json, never from typed values */
+function effAgent(key, data) {
+  const base = (data.agents && data.agents[key]) || { state: 'idle' };
+  if (key !== 'publishing') return base;
+  const st = { task: base.task };
+  if (LIVE.state !== 'ok') return Object.assign(st, { state: 'unknown', last_output: null, updated_at: null, last_published: null, nolive: true });
+  const ags = [LIVE.agent, ...Object.values(LIVE.by).map(o => o.agent)].filter(a => a && a.last_activity_at).sort((x, y) => new Date(y.last_activity_at) - new Date(x.last_activity_at));
+  const ag = ags[0];
+  const posts = Object.entries(LIVE.by).map(([k, o]) => ({ k, lp: o.last_post })).filter(x => x.lp && x.lp.at).sort((x, y) => new Date(y.lp.at) - new Date(x.lp.at));
+  const lp = posts[0];
+  const pname = lp ? (PLATFORMS.find(p => p.key === lp.k) || {}).name : '';
+  return Object.assign(st, {
+    state: ag ? String(ag.status || 'unknown') : 'unknown',
+    updated_at: ag ? ag.last_activity_at : null,
+    last_output: lp ? lp.lp.title || null : null,
+    last_published: lp ? `${lp.lp.title || ''} · ${pname} · ${fmtTime(lp.lp.at)}` : null,
+    nolive: !ag,
+  });
+}
+function fmtNA(n) { return (n === null || n === undefined || isNaN(Number(n))) ? NA : Number(n).toLocaleString('en-US'); }
 function applyStatus(data) {
   STATUS = data;
   let active = 0;
   for (const key of Object.keys(AGENTS)) {
-    const st = (data.agents && data.agents[key]) || { state: 'idle' };
+    const st = effAgent(key, data);
     const on = isLive(st);
     if (on) active++;
     const rig = rigs[key]; if (rig) { rig.active = on; (rig.screens || []).forEach(s => { s.active = on; }); }
@@ -651,12 +701,13 @@ function applyStatus(data) {
   window.__hasanSub = stale ? `آخر تحديث: ${upd} (قديمة)` : `آخر تحديث: ${upd}`;
   if (!curCo) document.getElementById('hud-sub').textContent = window.__hasanSub;
   const lines = Object.entries(AGENTS).map(([key, a]) => {
-    const st = (data.agents && data.agents[key]) || {};
-    return `<div class="feed-line" style="--fc:${a.color}"><span class="f-led"></span><span class="f-name">${a.name}</span><span class="f-out">${st.last_output || '—'}</span></div>`;
+    const st = effAgent(key, data);
+    return `<div class="feed-line" style="--fc:${a.color}"><span class="f-led"></span><span class="f-name">${a.name}</span><span class="f-out">${st.last_output || (key === 'publishing' ? NA : '—')}</span></div>`;
   });
   document.getElementById('feed-track').innerHTML = lines.join('') + lines.join('');
 }
 async function poll() {
+  pollLive();
   try {
     const r = await fetch('status.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
@@ -671,20 +722,22 @@ async function poll() {
 
 /* ---------- bottom sheet ---------- */
 const sheet = document.getElementById('sheet'), overlay = document.getElementById('sheet-overlay');
+let curSheetKey = null;
 function openSheet(key) {
+  curSheetKey = key;
   const a = ALLA[key];
-  const st = (STATUS.agents && STATUS.agents[key]) || { state: 'idle', task: '—', last_output: '—' };
+  const st = Object.assign({}, a.empty ? { state: 'idle' } : effAgent(key.replace(/^g_/, ''), STATUS));
   const on = isLive(st), stale = isStaleActive(st);
   if (a.empty) { st.task = 'بانتظار تثبيت وكيل غوست'; st.last_output = '—'; st.updated_at = null; }
   document.getElementById('sheet-role').textContent = a.name;
   document.getElementById('sheet-role').style.color = a.color;
   document.getElementById('sheet-key').textContent = a.en;
   const pill = document.getElementById('sheet-state');
-  pill.textContent = a.empty ? '○ شاغر' : (on ? '● يعمل الآن' : (stale ? '◌ بيانات قديمة' : '○ خامل'));
+  pill.textContent = a.empty ? '○ شاغر' : (on ? '● يعمل الآن' : (st.nolive ? '◌ ' + NA : (stale ? '◌ بيانات قديمة' : '○ خامل')));
   pill.className = 'state-pill ' + (on ? 'on' : (stale ? 'stale' : 'off'));
   document.getElementById('sheet-task').textContent = st.task || '—';
-  document.getElementById('sheet-output').textContent = st.last_output || '—';
-  document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) + ' · ' + ageText(ageOf(st)) + (stale ? ' (الحالة المسجلة: نشط، لم تُحدَّث)' : '') : '—';
+  document.getElementById('sheet-output').textContent = st.last_output || (key === 'publishing' ? NA : '—');
+  document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) + ' · ' + ageText(ageOf(st)) + (stale ? ' (الحالة المسجلة: نشط، لم تُحدَّث)' : '') : (key === 'publishing' ? NA : '—');
   const sch = st.scheduled;
   const rowS = document.getElementById('row-sched');
   if (sch && (sch.count != null || (sch.titles && sch.titles.length))) {
@@ -695,30 +748,56 @@ function openSheet(key) {
   const rowE = document.getElementById('row-edit');
   if (st.last_edit) { document.getElementById('sheet-edit').textContent = st.last_edit; rowE.classList.remove('hidden'); } else rowE.classList.add('hidden');
   const rowP = document.getElementById('row-pub');
-  if (st.last_published) { document.getElementById('sheet-pub').textContent = st.last_published; rowP.classList.remove('hidden'); } else rowP.classList.add('hidden');
+  if (key === 'publishing' || st.last_published) { document.getElementById('sheet-pub').textContent = st.last_published || NA; rowP.classList.remove('hidden'); } else rowP.classList.add('hidden');
   sheet.classList.remove('hidden');
   overlay.classList.remove('hidden');
 }
-function closeSheet() { sheet.classList.add('hidden'); overlay.classList.add('hidden'); }
+function closeSheet() { curSheetKey = null; sheet.classList.add('hidden'); overlay.classList.add('hidden'); }
 overlay.addEventListener('click', () => { closeSheet(); closePlatforms(); });
 document.getElementById('sheet-close').addEventListener('click', closeSheet);
 
 /* ---------- platforms sheet ---------- */
 const psheet = document.getElementById('psheet');
 function fmtN(n) { return (n === null || n === undefined || isNaN(Number(n))) ? '—' : Number(n).toLocaleString('en-US'); }
+function weeklyRow(o) {
+  const w = o && o.weekly; if (!w || typeof w !== 'object') return `<div class="prow"><span>مقارنة أسبوعية</span><b>${NA}</b></div>`;
+  const L = { posts: 'منشورات', views: 'مشاهدات', interactions: 'تفاعلات', followers: 'متابعون' };
+  const rows = Object.keys(L).filter(k => w[k] && typeof w[k].this_week === 'number' && typeof w[k].last_week === 'number').map(k => {
+    const t = w[k].this_week, l = w[k].last_week, d = l ? Math.round((t - l) / l * 100) : null;
+    const arrow = t > l ? '▲' : (t < l ? '▼' : '=');
+    return `<div class="prow"><span>${L[k]}</span><b>${t.toLocaleString('en-US')} / ${l.toLocaleString('en-US')} <small class="${t > l ? 'up' : (t < l ? 'down' : '')}">${arrow}${d === null ? '' : ' ' + Math.abs(d) + '%'}</small></b></div>`;
+  });
+  return `<div class="pwk"><div class="pwk-h">هذا الأسبوع / الماضي</div>${rows.length ? rows.join('') : `<div class="prow"><span>—</span><b>${NA}</b></div>`}</div>`;
+}
 function openPlatforms() {
-  const pl = (STATUS && STATUS.platforms) || {};
-  document.getElementById('plat-grid').innerHTML = PLATFORMS.map(p => {
-    const d = pl[p.key] || {};
-    return `<div class="pcard" style="--pc:${p.neon}">
+  const pill = document.getElementById('plat-pill');
+  let banner;
+  if (LIVE.state !== 'ok') { banner = `<div class="pbanner bad">لا توجد قراءة من الحسابات بعد (الملف data/live.json غير موجود). لا تُعرض أي أرقام.</div>`; pill.textContent = NA; }
+  else { const st = liveStale(); banner = `<div class="pbanner ${st ? 'bad' : ''}">آخر قراءة من الحسابات: ${LIVE.read_at ? fmtTime(LIVE.read_at) + ' · ' + ageText(ageIso(LIVE.read_at)) : NA}${st ? ' — الأرقام قديمة وقد لا تكون حالية' : ''}</div>`; pill.textContent = st ? 'قديمة' : 'قراءة حقيقية'; }
+  document.getElementById('plat-grid').innerHTML = banner + PLATFORMS.map(p => {
+    const d = LIVE.state === 'ok' ? LIVE.by[p.key] : null;
+    const stale = d ? platStale(d) : false;
+    const cell = f => { const o = liveVal(d, f); const own = o.at && o.at !== platRead(d) ? ` <small>(${ageText(ageIso(o.at))})</small>` : ''; return `<b>${liveFmt(o)}${o.v === null ? '' : own}</b>`; };
+    const lp = d && d.last_post, sc = d && d.scheduled;
+    const lastPost = lp && (lp.title || lp.at) ? `${lp.title ? trunc(lp.title, 40) : ''}${lp.at ? ' · ' + fmtTime(lp.at) : ''}` : NA;
+    const sched = sc && typeof sc.count === 'number' ? `${sc.count}${sc.next_at ? ' · التالي ' + fmtTime(sc.next_at) : ''}` : NA;
+    const rd = d ? platRead(d) : null;
+    return `<div class="pcard${stale ? ' stale' : ''}" style="--pc:${p.neon}">
       <div class="picon"><svg width="30" height="30" viewBox="0 0 24 24">${glyphSVG(p.key, true)}</svg></div>
-      <div class="pname">${d.name || p.name}</div>
-      <div class="prow"><span>منشورات</span><b>${fmtNA(d.posts)}</b></div>
-      <div class="prow"><span>مشاهدات</span><b>${fmtNA(d.views)}</b></div>
-      <div class="prow"><span>متابعون</span><b>${fmtNA(d.audience)}</b></div>
-      ${d.note ? `<div class="pnote">${d.note}</div>` : ''}
+      <div class="pname">${p.name}</div>
+      <div class="pread ${stale ? 'bad' : ''}">${rd ? 'قراءة ' + ageText(ageIso(rd)) + (stale ? ' (قديمة)' : '') : 'لا توجد قراءة'}</div>
+      <div class="prow"><span>منشورات</span>${cell('posts')}</div>
+      <div class="prow"><span>ريلز</span>${cell('reels')}</div>
+      <div class="prow"><span>صور</span>${cell('photos')}</div>
+      <div class="prow"><span>منشورات نصية</span>${cell('text_posts')}</div>
+      <div class="prow wide"><span>آخر منشور</span><b>${lastPost}</b></div>
+      <div class="prow wide"><span>مجدول</span><b>${sched}</b></div>
+      <div class="prow"><span>مشاهدات</span>${cell('views')}</div>
+      <div class="prow"><span>تفاعلات</span>${cell('interactions')}</div>
+      <div class="prow"><span>متابعون</span>${cell('followers')}</div>
+      ${weeklyRow(d)}
     </div>`;
-  }).join('') + '<div class="pfoot">هذه الأرقام تُدخَل يدوياً في ملف الحالة، ولا تُقرأ من الحسابات مباشرة. «غير متاح» تعني أنها غير مقاسة.</div>';
+  }).join('') + '<div class="pfoot">كل رقم هنا يأتي من آخر قراءة حقيقية للحساب كما سجّلها وكيل النشر. «غير متوفر» تعني أنه لم يُقَس، ولا يُعرض أي رقم مكتوب يدوياً.</div>';
   psheet.classList.remove('hidden');
   overlay.classList.remove('hidden');
 }
