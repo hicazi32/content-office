@@ -1,6 +1,7 @@
 /* فريق حسن — real 3D office (three.js), orbit camera, live status. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ---------- agents (positions in room units: x right, z toward the viewer) ---------- */
 const AGENTS = {
@@ -76,16 +77,23 @@ function glyphSVG(key, dark) {
 const wrap = document.querySelector('.scene-wrap');
 const holder = document.getElementById('scene');
 const platesLayer = document.getElementById('plates');
+/* quality tier: 0 = phones/touch (no real shadows, no point lights, cheap shading, low pixel ratio), 1 = desktop. ?q=0|1 forces one. */
+const QP = new URLSearchParams(location.search).get('q');
+const COARSE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
+const Q = QP !== null ? +QP : (COARSE ? 0 : 1);
+const PR_CAP = Q === 0 ? 1.25 : 1.75;
+let prNow = Math.min(window.devicePixelRatio || 1, PR_CAP);
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ antialias: Q > 0, powerPreference: 'high-performance' });
 } catch (e) {
   holder.innerHTML = '<div style="padding:40px 20px;text-align:center;color:#8fa1bd">تعذّر تشغيل العرض ثلاثي الأبعاد على هذا المتصفح</div>';
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(prNow);
+renderer.shadowMap.enabled = Q > 0;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;   // static furniture: shadow map is rendered once, and again only when an office is shown
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -98,17 +106,53 @@ scene.fog = new THREE.Fog('#0a0a0f', 150, 330);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 600);
 
 const matCache = new Map();
+function lit(p) {   // phones get Lambert (no specular maths), desktop gets Standard
+  if (Q === 0) { const { roughness, metalness, ...r } = p; return new THREE.MeshLambertMaterial(r); }
+  return new THREE.MeshStandardMaterial(p);
+}
 function mat(color, o = {}) {
   const key = color + JSON.stringify(o);
-  if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial(Object.assign({ color, roughness: .62, metalness: .04 }, o)));
+  if (!matCache.has(key)) matCache.set(key, lit(Object.assign({ color, roughness: .62, metalness: .04 }, o)));
+  return matCache.get(key);
+}
+function vcMat(o) {  // one shared vertex-colour material per finish, so boxes of any colour can be merged
+  const key = 'vc' + JSON.stringify(o);
+  if (!matCache.has(key)) matCache.set(key, lit(Object.assign({ vertexColors: true, roughness: .62, metalness: .04 }, o)));
   return matCache.get(key);
 }
 function box(parent, w, h, d, color, x, y, z, o = {}) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), o.material || mat(color, o.mat || {}));
+  const geo = new THREE.BoxGeometry(w, h, d);
+  let material;
+  if (o.material) material = o.material;
+  else if (o.mat && o.mat.emissive) material = mat(color, o.mat);
+  else {
+    material = vcMat(o.mat || {});
+    const col = new THREE.Color(color), n = geo.attributes.position.count, arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  }
+  const m = new THREE.Mesh(geo, material);
   m.position.set(x, y, z);
-  m.castShadow = o.cast !== false; m.receiveShadow = true;
+  m.castShadow = Q > 0 && o.cast !== false; m.receiveShadow = Q > 0;
+  m.userData.mg = 1;
   parent.add(m);
   return m;
+}
+/* merge every box of a group that shares a material into one mesh (hundreds of draw calls -> a few dozen); animated groups keep their own pivots */
+function mergeGroup(g) {
+  for (const c of [...g.children]) if (c.isGroup) mergeGroup(c);
+  const buckets = new Map();
+  for (const c of [...g.children]) if (c.isMesh && c.userData.mg) {
+    c.updateMatrix();
+    const k = c.material.uuid + '|' + c.castShadow;
+    let bk = buckets.get(k); if (!bk) { bk = { mat: c.material, cs: c.castShadow, geos: [] }; buckets.set(k, bk); }
+    const geo = c.geometry.clone(); geo.applyMatrix4(c.matrix); bk.geos.push(geo);
+    g.remove(c); c.geometry.dispose();
+  }
+  for (const bk of buckets.values()) {
+    const m = new THREE.Mesh(mergeGeometries(bk.geos, false), bk.mat);
+    m.castShadow = bk.cs; m.receiveShadow = Q > 0; g.add(m);
+  }
 }
 function shade(hex, f) {
   const c = new THREE.Color(hex); c.multiplyScalar(f); return '#' + c.getHexString();
@@ -116,7 +160,7 @@ function shade(hex, f) {
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d'); draw(ctx, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q > 0 ? 4 : 1;
   return { c, ctx, t };
 }
 function rr(ctx, x, y, w, h, r) {
@@ -172,6 +216,7 @@ const screens = [];
 function makeScreen(a) {
   const r = canvasTex(256, 160, () => {});
   const sc = { key: a.key, color: a.color, ctx: r.ctx, tex: r.t, active: false, phase: Math.random() * 100, seed: Math.floor(Math.random() * 90) + 7, empty: !!a.empty };
+  r.t.generateMipmaps = false; r.t.minFilter = THREE.LinearFilter;
   screens.push(sc); drawScreen(sc, 0);
   return sc;
 }
@@ -195,6 +240,9 @@ function drawScreen(sc, t) {
 }
 
 /* ---------- characters / desks ---------- */
+const BLOB_GEO = new THREE.PlaneGeometry(1, 1);
+const BLOB_MAT = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(64, 64, (ctx, w, h) => { const g = ctx.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.6, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }).t });
+
 const rigs = {};   // key -> { active, arms:[], head, body, glow, plateAnchor }
 const hitMeshes = [];
 
@@ -207,9 +255,11 @@ function deskUnit(parent, a) {
   const rig = rigs[a.key] = { active: false, arms: [], parts: [], g, a };
 
   // floor glow when active
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(W * .78, 40), new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0, depthWrite: false }));
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(W * .78, 24), new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06; g.add(glow); rig.glow = glow;
 
+  // fake contact shadow for phones (no shadow map there)
+  if (Q === 0) { const bs = new THREE.Mesh(BLOB_GEO, BLOB_MAT); bs.scale.set(W * 1.25, D * 2.5, 1); bs.rotation.x = -Math.PI / 2; bs.position.set(0, .07, 1.3); g.add(bs); }
   // chair
   box(g, 2.3, .4, 2.3, '#20222e', 0, 1.7, 3.1);
   box(g, 2.3, 2.6, .4, '#20222e', 0, 3.1, 4.3);
@@ -281,7 +331,7 @@ function deskUnit(parent, a) {
 
   // hit area + plate anchor
   const hit = new THREE.Mesh(new THREE.BoxGeometry(W + 1, 7.5, D + 5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-  hit.position.set(0, 3.7, 1.2); hit.userData.key = a.key; g.add(hit); hitMeshes.push(hit);
+  hit.position.set(0, 3.7, 1.2); hit.userData.key = a.key; hit.visible = false; g.add(hit); hitMeshes.push(hit);
   rig.anchor = new THREE.Object3D(); rig.anchor.position.set(0, a.empty ? 6.4 : 9.2, 3.0); g.add(rig.anchor);
   return rig;
 }
@@ -292,7 +342,7 @@ function plant(parent, x, z, s = 1) {
   box(g, 1.6, 1.5, 1.6, '#eef1f7', 0, .75, 0); box(g, 1.9, .3, 1.9, '#ffffff', 0, 1.6, 0);
   const cols = ['#1f9d55', '#2bbd6a', '#37d37b'];
   [[0, 3.0, 0, 1.45], [-.3, 4.2, .1, 1.1], [.3, 5.1, -.1, .85]].forEach(([px, py, pz, r], i) => {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), new THREE.MeshStandardMaterial({ color: cols[i], flatShading: true, roughness: .8 }));
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), lit({ color: cols[i], flatShading: true, roughness: .8 }));
     m.position.set(px, py, pz); m.castShadow = true; g.add(m);
   });
   return g;
@@ -336,10 +386,10 @@ function rack(parent, x, z) {
 function pendant(parent, x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
   box(g, .12, 2.6, .12, '#15151d', 0, 13.7, 0, { cast: false });
-  const shadeM = new THREE.Mesh(new THREE.CylinderGeometry(.7, 2.1, .9, 28, 1, true), new THREE.MeshStandardMaterial({ color: '#f4f6fb', emissive: '#fff1cf', emissiveIntensity: .7, side: THREE.DoubleSide }));
+  const shadeM = new THREE.Mesh(new THREE.CylinderGeometry(.7, 2.1, .9, 28, 1, true), lit({ color: '#f4f6fb', emissive: '#fff1cf', emissiveIntensity: .7, side: THREE.DoubleSide }));
   shadeM.position.y = 11.9; g.add(shadeM);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(.5, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff4d6' })); bulb.position.y = 11.7; g.add(bulb);
-  const l = new THREE.PointLight('#ffe2b0', 40, 32, 1.6); l.position.y = 11.2; l.castShadow = false; g.add(l);
+  if (Q > 0) { const l = new THREE.PointLight('#ffe2b0', 40, 32, 1.6); l.position.y = 11.2; l.castShadow = false; g.add(l); }
 }
 function windowFrame(parent, x0, x1, seed) {
   const w = x1 - x0, cx = (x0 + x1) / 2, cy = 8.4, h = 7.4;
@@ -403,7 +453,7 @@ function buildOffice(dx, agents, o) {
   const { w, d, h } = ROOM;
   // floor
   const ft = floorTexture().t; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(11, 8.67);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: ft, roughness: .32, metalness: .12 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lit({ map: ft, roughness: .32, metalness: .12 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(w / 2, 0, d / 2); floor.receiveShadow = true; root.add(floor);
   // slab edge under the floor
   box(root, w + .6, .6, d + .6, '#101018', w / 2, -.35, d / 2, { cast: false });
@@ -436,11 +486,11 @@ function buildOffice(dx, agents, o) {
   // whiteboard
   box(root, .3, 7.6, 12.6, '#233047', .2, 8.8, 34, { cast: false });
   if (!o.empty) {
-    const cv = canvasTex(512, 288, () => {}); wb.ctx = cv.ctx; wb.tex = cv.t; drawWhiteboard(0);
+    const cv = canvasTex(512, 288, () => {}); wb.ctx = cv.ctx; wb.tex = cv.t; cv.t.generateMipmaps = false; cv.t.minFilter = THREE.LinearFilter; drawWhiteboard(0);
     const bm = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.75), new THREE.MeshBasicMaterial({ map: cv.t, toneMapped: false }));
     bm.position.set(.37, 8.8, 34); bm.rotation.y = Math.PI / 2; bm.userData.key = '__wb'; root.add(bm); hitMeshes.push(bm);
   } else {
-    const bm = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.75), new THREE.MeshStandardMaterial({ color: '#dfe7f2', roughness: .5 }));
+    const bm = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.75), lit({ color: '#dfe7f2', roughness: .5 }));
     bm.position.set(.37, 8.8, 34); bm.rotation.y = Math.PI / 2; root.add(bm);
   }
   // furniture
@@ -448,16 +498,17 @@ function buildOffice(dx, agents, o) {
   plant(root, 3.2, 3.2, 1.1); plant(root, 64.2, 7.8, 1.1); plant(root, 59, 50, 1.2);
   rack(root, 62, 13.2); consoleTable(root, 62.6, 20); sofa(root, 61.4, 33);
   pendant(root, 44, 46);
-  { const wl = new THREE.PointLight('#6a7cff', 60, 38, 1.8); wl.position.set(44, 9, 4); root.add(wl); }
+  if (Q > 0) { const wl = new THREE.PointLight('#6a7cff', 60, 38, 1.8); wl.position.set(44, 9, 4); root.add(wl); }
   // lights
-  root.add(new THREE.HemisphereLight('#9aa3e6', '#2a2a3a', 1.35));
-  const sun = new THREE.DirectionalLight('#e6ebff', 1.35); sun.position.set(48, 46, 52); sun.target.position.set(33, 0, 26);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+  root.add(new THREE.HemisphereLight('#9aa3e6', '#2a2a3a', Q > 0 ? 1.35 : 1.7));
+  const sun = new THREE.DirectionalLight('#e6ebff', Q > 0 ? 1.35 : 1.6); sun.position.set(48, 46, 52); sun.target.position.set(33, 0, 26);
+  sun.castShadow = Q > 0; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
   const sc = sun.shadow.camera; sc.left = -42; sc.right = 42; sc.top = 38; sc.bottom = -38; sc.near = 10; sc.far = 130;
   root.add(sun); root.add(sun.target);
   // desks
   const rigsOut = [];
   for (const [key, a0] of Object.entries(agents)) { const a = Object.assign({ key }, a0); rigsOut.push(deskUnit(root, a)); }
+  mergeGroup(root);
   return root;
 }
 
@@ -478,19 +529,20 @@ platesLayer.querySelectorAll('.hplate').forEach(el => {
 });
 const _v = new THREE.Vector3();
 function layoutPlates() {
-  const rect = wrap.getBoundingClientRect();
+  const rect = wrapRect || (wrapRect = wrap.getBoundingClientRect());
   for (const [key, rig] of Object.entries(rigs)) {
     const el = plateEls[key]; if (!el) continue;
+    if (!rig.g.parent.visible) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
     rig.anchor.getWorldPosition(_v);
     const dist = camera.position.distanceTo(_v);
     _v.project(camera);
     const visible = _v.z < 1 && _v.x > -1.15 && _v.x < 1.15 && _v.y > -1.15 && _v.y < 1.15 && dist < 95;
-    el.style.display = visible ? '' : 'none';
+    const dsp = visible ? '' : 'none'; if (el.style.display !== dsp) el.style.display = dsp;
     if (!visible) continue;
     const sx = (_v.x * .5 + .5) * rect.width, sy = (-_v.y * .5 + .5) * rect.height;
-    el.style.transform = `translate(-50%,-100%) translate(${sx}px,${sy}px)`;
-    el.style.zIndex = String(1000 - Math.round(dist));
-    el.style.opacity = dist > 70 ? '.55' : '1';
+    const tf = `translate(-50%,-100%) translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`; if (el._tf !== tf) { el._tf = tf; el.style.transform = tf; }
+    const zi = String(1000 - Math.round(dist)); if (el._zi !== zi) { el._zi = zi; el.style.zIndex = zi; }
+    const op = dist > 70 ? '.55' : '1'; if (el._op !== op) { el._op = op; el.style.opacity = op; }
   }
 }
 
@@ -532,9 +584,11 @@ function focusCompany(i, instant) {
   document.getElementById('hud-sub').textContent = i ? 'مكاتب شاغرة · بانتظار وكلاء غوست' : (window.__hasanSub || '');
 }
 document.querySelectorAll('#tabs .tab').forEach((b, n) => b.addEventListener('click', () => focusCompany(n)));
+let wrapRect = null, platesDirty = true;
 function resize() {
   const w = wrap.clientWidth, h = wrap.clientHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+  wrapRect = null; platesDirty = true;
+  renderer.setPixelRatio(prNow); renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
 resize();
@@ -679,7 +733,10 @@ function frame() {
     controls.target.lerpVectors(tween.fromT, tween.toT, e); camera.position.lerpVectors(tween.fromP, tween.toP, e);
     if (k >= 1) tween = null;
   }
-  controls.update();
+  const moved = controls.update() || !!tween || platesDirty;
+  // only the office being looked at is drawn (both while the camera flies between them)
+  const showA = !!tween || curCo === 0, showB = !!tween || curCo === 1;
+  if (officeA.visible !== showA || officeB.visible !== showB) { officeA.visible = showA; officeB.visible = showB; renderer.shadowMap.needsUpdate = true; platesDirty = true; }
   for (const rig of Object.values(rigs)) {
     const on = rig.active;
     if (rig.glow) rig.glow.material.opacity += ((on ? .16 : 0) - rig.glow.material.opacity) * .08;
@@ -689,15 +746,22 @@ function frame() {
       rig.arms.forEach((p, i) => { p.rotation.x = -.36 + (on ? Math.sin(t * 18 + i * 2.4 + rig.a.x) * .06 : 0); });
     }
   }
-  if (t - lastScreen > .12) {
+  if (t - lastScreen > (Q === 0 ? .22 : .12)) {
     lastScreen = t;
     for (const sc of screens) if (sc.active || !sc.drawn) { drawScreen(sc, t + sc.phase); sc.drawn = true; }
     if (wb.ctx) drawWhiteboard(t);
   }
   tickHands('', new Date()); tickHands('_g', new Date());
+  if (firstFrames-- > 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
-  layoutPlates();
+  if (moved) { layoutPlates(); platesDirty = false; }
+  // adaptive resolution: if frames are slow, step the pixel ratio down (never back up, so it cannot oscillate)
+  const nowMs = performance.now();
+  if (lastMs) { const d = nowMs - lastMs; if (d < 250) { accMs += d; accN++; } }
+  lastMs = nowMs;
+  if (accN >= 45) { const avg = accMs / accN; accMs = 0; accN = 0; if (avg > 26 && prNow > .75) { prNow = Math.max(.75, prNow - .2); resize(); } }
 }
+let lastMs = 0, accMs = 0, accN = 0, firstFrames = 3;
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redrawOnFonts.forEach(f => f()));
 applyStatus(FALLBACK_STATUS);
 poll();
@@ -712,5 +776,5 @@ frame();
   if (h.includes('co=ghost')) focusCompany(1, true);
   if (m) { if (m[4] === '1') { curCo = 1; } placeCamera(m[4] === '1' ? 1 : 0, +m[1], +m[2], +m[3]); }
   if (h.startsWith('#open=')) { const k = decodeURIComponent(h.slice(6)); if (k === 'platforms') openPlatforms(); else if (ALLA[k]) openSheet(k); }
-  window.__office = { camera, controls, focusCompany, placeCamera, rigs };
+  window.__office = { renderer, Q, camera, controls, focusCompany, placeCamera, rigs };
 })();
