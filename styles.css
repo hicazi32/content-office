@@ -6,7 +6,7 @@
 html,body{height:100%;overflow:hidden}
 body{
   font-family:'Tajawal',system-ui,sans-serif;
-  background:radial-gradient(120% 90% at 50% 0%, #101a30 0%, var(--bg0) 60%, #04060c 100%);
+  background:radial-gradient(120% 90% at 50% 0%, #17171f 0%, #0c0c11 60%, #050508 100%);
   color:var(--txt);
   display:flex;flex-direction:column;
 }
@@ -49,7 +49,7 @@ body{
 @keyframes starDrift{from{opacity:.55}to{opacity:1}}
 .scene-wrap::after{
   content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(60% 46% at 50% 46%, rgba(64,110,220,.14), transparent 70%);
+  background:radial-gradient(60% 46% at 50% 46%, rgba(90,100,200,.10), transparent 70%);
 }
 #scene{width:100%;height:100%;display:block;transform-origin:0 0;will-change:transform}
 #plates{position:absolute;inset:0;pointer-events:none;z-index:4}
@@ -205,3 +205,12 @@ body{
   padding:5px 14px;border-radius:999px;cursor:pointer}
 #tabs .tab.on{color:#7deafc;background:rgba(34,211,238,.12);box-shadow:inset 0 0 0 1px rgba(34,211,238,.35)}
 .hplate.vacant .hplate-name{color:var(--dim)}
+
+/* ---------- v10: reference look (dark charcoal room, slate tiles) ---------- */
+.scene-wrap::before{display:none}
+.hplate{background:rgba(14,14,20,.92);border-radius:9px;padding:2px 8px}
+.hplate-name{font-size:10.5px;color:var(--ac)}
+.screen{fill:#1a2a55}
+.ledstrip{animation:blink 3s ease-in-out infinite}
+.lampglow{fill:#ffe9b0;opacity:.14}
+#tabs{top:auto;bottom:10px}
