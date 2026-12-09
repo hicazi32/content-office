@@ -102,8 +102,8 @@ function lbox(ux, uy, rot, lx, ly, lz, w, d, h, c, cls, faceCls) {
 function deskUnit(a) {
   const big = !!a.big;
   const W = big ? 150 : 96, D = big ? 62 : 52;
-  const deskTop = big ? '#46406b' : '#3a4763';
-  const deskSide = big ? '#2c2745' : '#232c42';
+  const deskTop = big ? '#dfe4ee' : '#e8ecf3';
+  const deskSide = '#14151b';
   const parts = [];
 
   // glow spill on floor under the desk
@@ -114,17 +114,17 @@ function deskUnit(a) {
 
   // chair (with armrests)
   parts.push({ ord: 1, svg:
-    lbox(a.x, a.y, a.rot, -11, 20, 12, 22, 22, 4, '#1b2338') +
-    lbox(a.x, a.y, a.rot, -11, 38, 16, 22, 4, 20, '#1b2338') +
-    lbox(a.x, a.y, a.rot, -13, 22, 16, 2.6, 14, 7, '#161e30') +
-    lbox(a.x, a.y, a.rot, 10.4, 22, 16, 2.6, 14, 7, '#161e30') +
-    lbox(a.x, a.y, a.rot, -2, 29, 0, 4, 4, 12, '#141a2b')
+    lbox(a.x, a.y, a.rot, -11, 20, 12, 22, 22, 4, '#20222e') +
+    lbox(a.x, a.y, a.rot, -11, 38, 16, 22, 4, 20, '#20222e') +
+    lbox(a.x, a.y, a.rot, -13, 22, 16, 2.6, 14, 7, '#181a24') +
+    lbox(a.x, a.y, a.rot, 10.4, 22, 16, 2.6, 14, 7, '#181a24') +
+    lbox(a.x, a.y, a.rot, -2, 29, 0, 4, 4, 12, '#14151d')
   });
 
   // desk: side panels + top
   parts.push({ ord: 2, svg:
     lbox(a.x, a.y, a.rot, -W/2, -D/2, 0, 5, D, 30, deskSide) +
-    lbox(a.x, a.y, a.rot, W/2 - 5, -D/2, 0, 5, D, 30, deskSide) +
+    lbox(a.x, a.y, a.rot, W/2 - 20, -D/2, 0, 20, D, 30, deskSide) +
     lbox(a.x, a.y, a.rot, -W/2, -D/2, 30, W, D, 4, deskTop)
   });
 
@@ -137,8 +137,8 @@ function deskUnit(a) {
   let monSVG = '';
   for (const [mx] of mons) {
     monSVG += lbox(a.x, a.y, a.rot, mx + mw/2 - 3, -D/2 + 9, 34, 6, 6, 3, '#0f1420');
-    monSVG += lbox(a.x, a.y, a.rot, mx, -D/2 + 4, 37, mw, 4, 22, '#10151f');
-    monSVG += lbox(a.x, a.y, a.rot, mx + 1.5, -D/2 + 8.2, 38.5, mw - 3, 1, 19, '#141d2c', null, { yp: 'screen' });
+    monSVG += lbox(a.x, a.y, a.rot, mx, -D/2 + 4, 37, mw, 4, 22, '#08090d');
+    monSVG += lbox(a.x, a.y, a.rot, mx + 1.5, -D/2 + 8.2, 38.5, mw - 3, 1, 19, '#1a2a55', null, { yp: 'screen' });
     // blinking cursor on the screen face
     const [curX, curY] = P(a.x + (a.rot === 180 ? -(mx + 6) : mx + 6), a.y + (a.rot === 180 ? -(-D/2 + 9.5) : (-D/2 + 9.5)), 47);
     monSVG += `<rect class="cursor" x="${curX - 1.6}" y="${curY - 3.4}" width="3.2" height="6.8" fill="${a.color}" opacity="0"/>`;
@@ -248,11 +248,24 @@ function deskUnit(a) {
 }
 
 /* ---------- scenery ---------- */
+function blob(cx, cy, r, col) {
+  const pts = [], n = 9;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + .3, rr = r * (0.88 + 0.12 * ((i * 5) % 3) / 2);
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * .92]);
+  }
+  const all = pts.map(p => p.join(',')).join(' ');
+  const half = pts.filter((p, i) => i >= 2 && i <= 6).map(p => p.join(',')).join(' ');
+  return `<polygon points="${all}" fill="${col}"/><polygon points="${cx},${cy + r * .1} ${half}" fill="#000" opacity=".16"/>` +
+         `<polygon points="${cx - r * .5},${cy - r * .55} ${cx + r * .1},${cy - r * .8} ${cx + r * .35},${cy - r * .4} ${cx - r * .2},${cy - r * .2}" fill="#fff" opacity=".13"/>`;
+}
 function plant(x, y) {
-  return lbox(x, y, 0, -7, -7, 0, 14, 14, 11, '#8a4b32') +
-         lbox(x, y, 0, -9, -9, 11, 18, 18, 9, '#2f7a4d') +
-         lbox(x, y, 0, -6.5, -6.5, 20, 13, 13, 8, '#35915c') +
-         lbox(x, y, 0, -4.5, -4.5, 28, 9, 9, 7, '#3fa368');
+  const [cx, cy] = P(x, y, 0);
+  const shadow = `<ellipse cx="${cx + 3}" cy="${cy + 2}" rx="17" ry="8" fill="#000" opacity=".3"/>`;
+  const pot = lbox(x, y, 0, -8, -8, 0, 16, 16, 14, '#eef1f7') + lbox(x, y, 0, -9, -9, 14, 18, 18, 3, '#ffffff');
+  const [fx2, fy2] = P(x, y, 17);
+  const leaves = blob(fx2, fy2 - 14, 17, '#1f9d55') + blob(fx2 - 6, fy2 - 24, 13, '#2bbd6a') + blob(fx2 + 5, fy2 - 32, 11, '#37d37b');
+  return shadow + pot + leaves;
 }
 function serverRack(x, y) {
   let leds = '';
@@ -264,25 +277,36 @@ function serverRack(x, y) {
          leds;
 }
 function bookshelf(x, y) {
-  const books = ['#e0556a', '#4a9eda', '#e0a43c', '#58b478', '#8a6ede', '#d4763c'];
-  let out = lbox(x, y, 0, -24, -8, 0, 48, 16, 62, '#2a3350') +
-            lbox(x, y, 0, -22, -6, 2, 44, 12, 58, '#1b2338');
-  for (let s = 0; s < 3; s++) {
-    out += lbox(x, y, 0, -22, -6, 16 + s * 16, 44, 12, 2, '#2a3350');
-    for (let b = 0; b < 4; b++) {
-      const bh = 9 + ((s * 4 + b) % 3) * 2;
-      out += lbox(x, y, 0, -20 + b * 10 + (s % 2) * 3, -4, 18 + s * 16 - bh, 6, 8, bh, books[(s * 4 + b) % 6]);
+  const books = ['#e0556a', '#4a9eda', '#e0a43c', '#58b478', '#8a6ede', '#d4763c', '#f3f4f8', '#2fb5c4'];
+  let out = lbox(x, y, 0, -26, -8, 0, 52, 16, 66, '#1a1a26') +
+            lbox(x, y, 0, -24, -6, 2, 48, 12, 62, '#0f0f17');
+  for (let s = 0; s < 4; s++) {
+    out += lbox(x, y, 0, -24, -6, 15 + s * 15, 48, 12, 1.6, '#2a2a3c');
+    let bx = -22;
+    for (let b = 0; b < 11; b++) {
+      const bh = 9 + ((s * 7 + b * 3) % 4) * 1.2, bw = 3.2 + ((b + s) % 3) * .6;
+      out += lbox(x, y, 0, bx, -4, 3 + s * 15 + (s ? 0 : 0), bw, 8, bh, books[(s * 3 + b) % 8]);
+      bx += bw + .35;
     }
   }
   return out;
 }
 function coffeeBar(x, y) {
-  return lbox(x, y, 0, -22, -13, 0, 44, 26, 26, '#2c3550') +
-         lbox(x, y, 0, -24, -15, 26, 48, 30, 3, '#3a4763') +
-         lbox(x, y, 0, -16, -8, 29, 16, 15, 15, '#141b2c') +
-         lbox(x, y, 0, -13, -5, 44, 10, 9, 2, '#0d1322') +
-         lbox(x, y, 0, 6, -3, 29, 6, 6, 6, '#e8eefb') +
-         lbox(x, y, 0, 14, -3, 29, 5, 5, 5, '#fb7185');
+  // dark media console with a blue light strip
+  return lbox(x, y, 0, -30, -14, 0, 60, 28, 24, '#17171f') +
+         lbox(x, y, 0, -31, -15, 24, 62, 30, 3, '#24242f') +
+         lbox(x, y, 0, -26, 14, 8, 52, 1.2, 4, '#4a7bff', 'ledstrip') +
+         lbox(x, y, 0, -6, -4, 27, 10, 8, 3, '#0b0b10') +
+         lbox(x, y, 0, 10, -3, 27, 6, 6, 6, '#e8eefb');
+}
+function sofa(x, y) {
+  const c = '#2b40d6';
+  return `<ellipse cx="${P(x, y, 0)[0] + 4}" cy="${P(x, y, 0)[1] + 3}" rx="36" ry="14" fill="#000" opacity=".28"/>` +
+    lbox(x, y, 0, -26, -14, 0, 52, 30, 10, shade(c, .8)) +
+    lbox(x, y, 0, -26, -14, 10, 52, 8, 16, c) +
+    lbox(x, y, 0, -26, -14, 10, 7, 30, 10, shade(c, .9)) +
+    lbox(x, y, 0, 19, -14, 10, 7, 30, 10, shade(c, .9)) +
+    lbox(x, y, 0, -19, -6, 10, 38, 22, 3, shade(c, 1.15));
 }
 function waterCooler(x, y) {
   return lbox(x, y, 0, -9, -9, 0, 18, 18, 30, '#d5deee') +
@@ -291,11 +315,10 @@ function waterCooler(x, y) {
 }
 function pendantLamp(x, y, hue) {
   const [cx, cy] = P(x, y, 0.5);
-  const [tx, ty] = P(x, y, 118);
-  return `<ellipse class="pendantglow" cx="${cx}" cy="${cy}" rx="58" ry="27" fill="${hue}"/>` +
-    boxSVG({ x: x - .8, y: y - .8, z: 104, w: 1.6, d: 1.6, h: 44, c: '#1c2438' }) +
-    boxSVG({ x: x - 9, y: y - 9, z: 98, w: 18, d: 18, h: 6, c: '#232f4a' }) +
-    boxSVG({ x: x - 6, y: y - 6, z: 96, w: 12, d: 12, h: 2, c: hue });
+  return `<ellipse class="pendantglow" cx="${cx}" cy="${cy}" rx="64" ry="30" fill="#fff1cf"/>` +
+    boxSVG({ x: x - .8, y: y - .8, z: 112, w: 1.6, d: 1.6, h: 36, c: '#15151d' }) +
+    boxSVG({ x: x - 16, y: y - 16, z: 104, w: 32, d: 32, h: 7, c: '#f4f6fb' }) +
+    boxSVG({ x: x - 10, y: y - 10, z: 111, w: 20, d: 20, h: 3, c: '#e3e7f0' });
 }
 
 /* ---------- scene build ---------- */
@@ -370,18 +393,20 @@ function officeSVG(agents, o) {
   let out = '';
   const fx = FLOOR.x, fy = FLOOR.y, fw = FLOOR.x + FLOOR.w, fh = FLOOR.y + FLOOR.h;
 
-  // back walls (far edges) with neon strips
-  out += `<polygon points="${facePts([[fx,fy,0],[fx,fh,0],[fx,fh,WALL_H],[fx,fy,WALL_H]])}" fill="#0e1628"/>`;
-  out += `<polygon points="${facePts([[fx,fy,0],[fw,fy,0],[fw,fy,WALL_H],[fx,fy,WALL_H]])}" fill="#131c31"/>`;
-  // neon baseboard strips
-  out += boxSVG({ x: fx, y: fy, z: 2, w: FLOOR.w, d: 2.5, h: 2.5, c: '#22d3ee', cls: 'neonstrip' });
-  out += boxSVG({ x: fx, y: fy, z: 2, w: 2.5, d: FLOOR.h, h: 2.5, c: '#22d3ee', cls: 'neonstrip' });
+  // back walls: charcoal-purple like the reference
+  out += `<polygon points="${facePts([[fx,fy,0],[fx,fh,0],[fx,fh,WALL_H],[fx,fy,WALL_H]])}" fill="#24242f"/>`;
+  out += `<polygon points="${facePts([[fx,fy,0],[fw,fy,0],[fw,fy,WALL_H],[fx,fy,WALL_H]])}" fill="#2e2e3d"/>`;
+  out += `<polygon points="${facePts([[fx,fy,WALL_H-5],[fw,fy,WALL_H-5],[fw,fy,WALL_H],[fx,fy,WALL_H]])}" fill="#1b1b25"/>`;
+  out += `<polygon points="${facePts([[fx,fy,WALL_H-5],[fx,fh,WALL_H-5],[fx,fh,WALL_H],[fx,fy,WALL_H]])}" fill="#15151d"/>`;
+  // dark baseboards
+  out += boxSVG({ x: fx, y: fy, z: 0, w: FLOOR.w, d: 3, h: 7, c: '#14141b' });
+  out += boxSVG({ x: fx, y: fy, z: 0, w: 3, d: FLOOR.h, h: 7, c: '#14141b' });
 
-  // neon sign on back wall, near the corner so it sits over the room
-  const [sx, sy] = P(60, fy, 118);
+  // company plaque on the back wall
+  const [sx, sy] = P(100, fy, 128);
   out += `<g class="neon-sign" transform="translate(${sx},${sy})">
-    <text x="0" y="0" font-size="26" font-weight="800" text-anchor="middle" fill="#7deafc">${o.sign}</text>
-    <text x="0" y="21" font-size="10" text-anchor="middle" fill="#3d7f8f">${o.sub}</text>
+    <text x="0" y="0" font-size="22" font-weight="800" text-anchor="middle" fill="#d9dcf0">${o.sign}</text>
+    <text x="0" y="17" font-size="9" text-anchor="middle" fill="#7b7ea0" letter-spacing="2">${o.sub}</text>
   </g>`;
 
   // wall clock on the left wall - real time, driven by tickClock()
@@ -403,40 +428,48 @@ function officeSVG(agents, o) {
     <circle r="1.4" fill="#e8eefb"/>
   </g>`;
 
-  // floor
+  // floor: slate tiles with grout lines and a soft light fall-off
   const fc = [P(fx, fy, 0), P(fw, fy, 0), P(fw, fh, 0), P(fx, fh, 0)];
-  out += `<polygon points="${fc.join(' ')}" fill="url(#floorGrad)" stroke="#2a3a5e" stroke-opacity=".6" stroke-width="1.5"/>`;
+  out += `<polygon points="${fc.join(' ')}" fill="url(#floorGrad)"/>`;
+  const nx = 11, ny = 8, tw = FLOOR.w / nx, th = FLOOR.h / ny;
+  let tiles = '';
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const v = ((i * 7 + j * 13) % 5) / 5;
+    const q = [[fx + i * tw, fy + j * th, 0], [fx + (i + 1) * tw, fy + j * th, 0], [fx + (i + 1) * tw, fy + (j + 1) * th, 0], [fx + i * tw, fy + (j + 1) * th, 0]];
+    tiles += `<polygon points="${facePts(q)}" fill="#fff" fill-opacity="${(0.015 + v * 0.05).toFixed(3)}" stroke="#171925" stroke-opacity=".55" stroke-width="1"/>`;
+  }
+  out += tiles;
+  out += `<polygon points="${fc.join(' ')}" fill="none" stroke="#14141b" stroke-width="1.5"/>`;
+  // navy rug under the desk rows
+  const rg = [P(40, 40, 0.3), P(585, 40, 0.3), P(585, 372, 0.3), P(40, 372, 0.3)];
+  out += `<polygon points="${rg.join(' ')}" fill="#262b57" stroke="#1d2145" stroke-width="1.5"/>`;
 
-  // floor grid
-  let gridLines = '';
-  for (let gx = fx + 40; gx < fw; gx += 40) {
-    const [x1, y1] = P(gx, fy, 0), [x2, y2] = P(gx, fh, 0);
-    gridLines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5f7bd9" stroke-opacity=".07"/>`;
-  }
-  for (let gy = fy + 40; gy < fh; gy += 40) {
-    const [x1, y1] = P(fx, gy, 0), [x2, y2] = P(fw, gy, 0);
-    gridLines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5f7bd9" stroke-opacity=".07"/>`;
-  }
-  out += gridLines;
+  // windows with a night skyline on the back wall
+  const skyline = (x0, x1, z0, z1, seed) => {
+    let g = `<polygon points="${facePts([[x0-5,fy,z0-5],[x1+5,fy,z0-5],[x1+5,fy,z1+5],[x0-5,fy,z1+5]])}" fill="#0f0f16"/>`;
+    g += `<polygon points="${facePts([[x0,fy,z0],[x1,fy,z0],[x1,fy,z1],[x0,fy,z1]])}" fill="url(#skyGrad)"/>`;
+    let bx = x0 + 2, k = seed;
+    while (bx < x1 - 4) {
+      k = (k * 37 + 11) % 97;
+      const bw = 7 + (k % 3) * 3, bh = 16 + (k % 5) * 7;
+      const w2 = Math.min(bw, x1 - bx);
+      g += `<polygon points="${facePts([[bx,fy,z0],[bx+w2,fy,z0],[bx+w2,fy,z0+bh],[bx,fy,z0+bh]])}" fill="#0a0c1c"/>`;
+      for (let wx = bx + 2; wx < bx + w2 - 2; wx += 4) for (let wz = z0 + 4; wz < z0 + bh - 2; wz += 6) {
+        k = (k * 31 + 7) % 89;
+        if (k % 3 === 0) { const [px, py] = P(wx, fy, wz); g += `<rect x="${px}" y="${py}" width="1.6" height="1.8" fill="#9fb4ff" opacity=".55"/>`; }
+      }
+      bx += w2 + 1;
+    }
+    const cx = (x0 + x1) / 2;
+    g += `<line x1="${P(cx,fy,z0)[0]}" y1="${P(cx,fy,z0)[1]}" x2="${P(cx,fy,z1)[0]}" y2="${P(cx,fy,z1)[1]}" stroke="#0f0f16" stroke-width="2.4"/>`;
+    return g;
+  };
+  out += skyline(236, 330, 52, 124, 3) + skyline(418, 512, 52, 124, 17) + skyline(534, 622, 52, 124, 29);
 
-  // window with night city on the back wall
-  out += `<polygon points="${facePts([[392,fy,52],[566,fy,52],[566,fy,128],[392,fy,128]])}" fill="#233047"/>`;
-  out += `<polygon points="${facePts([[398,fy,58],[560,fy,58],[560,fy,122],[398,fy,122]])}" fill="#081426"/>`;
-  let city = '';
-  const cityDots = [[412,70],[430,96],[448,78],[462,104],[478,84],[496,66],[510,98],[526,76],[544,92],[420,110],[488,112],[536,110]];
-  for (const [dx, dz] of cityDots) {
-    const [px, py] = P(dx, fy, dz);
-    city += `<circle cx="${px}" cy="${py}" r="1.3" fill="#ffd98a" opacity=".8"/>`;
-  }
-  out += city;
-  out += `<line x1="${P(479,fy,58)[0]}" y1="${P(479,fy,58)[1]}" x2="${P(479,fy,122)[0]}" y2="${P(479,fy,122)[1]}" stroke="#233047" stroke-width="3"/>`;
-  out += `<line x1="${P(398,fy,90)[0]}" y1="${P(398,fy,90)[1]}" x2="${P(560,fy,90)[0]}" y2="${P(560,fy,90)[1]}" stroke="#233047" stroke-width="3"/>`;
-
-  // picture frames on the back wall
-  for (const [fx0, c] of [[152, '#e0556a'], [222, '#4a9eda']]) {
-    out += `<polygon points="${facePts([[fx0,fy,68],[fx0+42,fy,68],[fx0+42,fy,100],[fx0,fy,100]])}" fill="#233047"/>`;
-    out += `<polygon points="${facePts([[fx0+4,fy,72],[fx0+38,fy,72],[fx0+38,fy,96],[fx0+4,fy,96]])}" fill="${c}" opacity=".75"/>`;
-  }
+  // flag-style picture on the back wall
+  out += `<polygon points="${facePts([[352,fy,70],[398,fy,70],[398,fy,100],[352,fy,100]])}" fill="#14141b"/>`;
+  out += `<polygon points="${facePts([[355,fy,73],[395,fy,73],[395,fy,97],[355,fy,97]])}" fill="#f1f2f7"/>`;
+  { const [px, py] = P(375, fy, 85); out += `<circle cx="${px}" cy="${py}" r="6.5" fill="#2b40d6"/>`; }
 
   // whiteboard with a chart on the left wall
   out += `<polygon points="${facePts([[fx,250,55],[fx,372,55],[fx,372,125],[fx,250,125]])}" fill="#233047"/>`;
@@ -451,17 +484,18 @@ function officeSVG(agents, o) {
   // rug under manager
   const m = agents.manager || agents.g_manager;
   const rc = [P(m.x - 110, m.y - 75, 0.5), P(m.x + 110, m.y - 75, 0.5), P(m.x + 110, m.y + 90, 0.5), P(m.x - 110, m.y + 90, 0.5)];
-  out += `<polygon points="${rc.join(' ')}" fill="#1a1430" fill-opacity=".85" stroke="#ffd75e" stroke-opacity=".18"/>`;
+  out += `<polygon points="${rc.join(' ')}" fill="#2a2627" fill-opacity=".92" stroke="#1b1819" stroke-width="1.2"/>`;
 
   // painter-ordered renderables
   const items = [];
   items.push({ k: 20, svg: plant(10, 10) });
-  items.push({ k: 60, svg: serverRack(30, 30) });
+  items.push({ k: 60, svg: bookshelf(70, -15) });
+  items.push({ k: 140, svg: bookshelf(190, -15) });
   items.push({ k: 660, svg: plant(612, 48) });
   items.push({ k: 665, svg: serverRack(575, 90) });
   items.push({ k: 770, svg: coffeeBar(600, 170) });
-  items.push({ k: 815, svg: pendantLamp(440, 375, '#ffd9a0') });
-  items.push({ k: 880, svg: bookshelf(600, 280) });
+  items.push({ k: 815, svg: pendantLamp(440, 375, '#fff1cf') });
+  items.push({ k: 880, svg: sofa(584, 300) });
   items.push({ k: 1030, svg: plant(560, 470) });
 
   for (const [key, a] of Object.entries(agents)) {
@@ -492,7 +526,10 @@ function officeSVG(agents, o) {
 function buildScene() {
   let out = `<defs>
     <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141d33"/><stop offset="1" stop-color="#0b1120"/>
+      <stop offset="0" stop-color="#555b78"/><stop offset="1" stop-color="#2c3046"/>
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2a78"/><stop offset="1" stop-color="#3c58c4"/>
     </linearGradient>
   </defs>`;
   const fx = FLOOR.x, fy = FLOOR.y, fw = FLOOR.x + FLOOR.w, fh = FLOOR.y + FLOOR.h;
