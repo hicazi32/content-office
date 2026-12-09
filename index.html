@@ -10,12 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <header id="hud">
   <div class="hud-right">
-    <h1>فريق حسن</h1>
+    <h1 id="hud-title">فريق حسن</h1>
     <div class="sub" id="hud-sub">جارِ الاتصال…</div>
   </div>
   <div class="hud-left">
@@ -27,6 +27,7 @@
 <main id="stage">
   <div class="scene-wrap">
     <svg id="scene" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="tabs"><button class="tab on" type="button">شركة حسن</button><button class="tab" type="button">شركة غوست</button></div>
     <div id="plates"></div>
     <div id="toast" class="hidden"></div>
   </div>
@@ -89,6 +90,6 @@
   <button id="psheet-close" class="sheet-close">إغلاق</button>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
