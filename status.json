@@ -57,11 +57,7 @@
       "updated_at": "2026-12-07T16:29:00+03:00"
     },
     "publishing": {
-      "state": "active",
-      "task": "نشر الريلات المجدولة على المنصات",
-      "last_output": "نشر ريل 1 على فيسبوك",
-      "updated_at": "2026-12-07T16:30:00+03:00",
-      "last_published": "ريل ١ — فيسبوك (٧ كانون الأول ٢٠٢٦)"
+      "task": "نشر الريلات المجدولة على المنصات"
     },
     "account": {
       "state": "idle",
@@ -83,43 +79,6 @@
           "ريل ٥ — قيد الإنتاج"
         ]
       }
-    }
-  },
-  "platforms": {
-    "facebook": {
-      "name": "فيسبوك",
-      "posts": 6,
-      "views": null,
-      "audience": 2,
-      "note": "٣ ريلات + منشورات تعريفية"
-    },
-    "tiktok": {
-      "name": "تيك توك",
-      "posts": 0,
-      "views": null,
-      "audience": 0,
-      "note": "بانتظار أول نشر"
-    },
-    "instagram": {
-      "name": "إنستغرام",
-      "posts": 0,
-      "views": null,
-      "audience": 0,
-      "note": "حساب جديد"
-    },
-    "x": {
-      "name": "إكس",
-      "posts": 0,
-      "views": null,
-      "audience": 0,
-      "note": "حساب جديد"
-    },
-    "threads": {
-      "name": "ثريدز",
-      "posts": 0,
-      "views": null,
-      "audience": 0,
-      "note": "حساب جديد"
     }
   }
 }
