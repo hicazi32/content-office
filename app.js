@@ -402,7 +402,6 @@ function windowFrame(parent, x0, x1, seed) {
 
 /* ---------- whiteboard (live chart + platforms) ---------- */
 let STATUS = FALLBACK_STATUS;
-let wbCount = 12480;
 const wb = { ctx: null, tex: null, idx: 0, last: 0 };
 function glyphCanvas(ctx, key, x, y, s) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s / 24, s / 24);
@@ -424,23 +423,28 @@ function drawWhiteboard(t) {
   const cur = screensList[slot];
   ctx.textAlign = 'left'; ctx.direction = 'ltr';
   if (cur === 'chart') {
-    ctx.fillStyle = Math.sin(t * 4) > -.2 ? '#e0556a' : 'rgba(224,85,106,.25)'; ctx.beginPath(); ctx.arc(34, 42, 11, 0, 7); ctx.fill();
-    ctx.fillStyle = '#b3384e'; ctx.font = '800 34px Tajawal, sans-serif'; ctx.fillText('مباشر', 56, 54);
-    ctx.fillStyle = '#1e293b'; ctx.font = '800 48px Tajawal, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(wbCount.toLocaleString('en-US'), W - 30, 56);
-    const cols = ['#22d3ee', '#34d399', '#f59e0b', '#fb7185'], base = H - 36;
-    for (let i = 0; i < 4; i++) {
-      const hh = 40 + (Math.sin(t * (1.1 + i * .27) + i * 1.7) * .5 + .5) * 120;
-      ctx.fillStyle = cols[i]; rr(ctx, 50 + i * 100, base - hh, 66, hh, 6); ctx.fill();
-    }
-    ctx.strokeStyle = '#e0556a'; ctx.lineWidth = 6; ctx.setLineDash([18, 14]); ctx.lineDashOffset = -t * 30;
-    ctx.beginPath(); [[30, 150], [120, 110], [210, 135], [300, 85], [390, 108], [480, 66]].forEach(([x, y], i) => i ? ctx.lineTo(x, y + Math.sin(t + i) * 6) : ctx.moveTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
+    // bars = posts per platform exactly as typed in status.json (manual entry, not read from the accounts)
+    const ps = pl ? PLATFORMS.filter(p => pl[p.key]).slice(0, 5) : [];
+    const total = ps.reduce((n, p) => n + (Number(pl[p.key].posts) || 0), 0);
+    ctx.textAlign = 'right'; ctx.direction = 'rtl';
+    ctx.fillStyle = '#1e293b'; ctx.font = '800 30px Tajawal, sans-serif'; ctx.fillText('المنشورات حسب المنصة', W - 28, 44);
+    ctx.fillStyle = '#64748b'; ctx.font = '700 22px Tajawal, sans-serif'; ctx.fillText('أرقام مُدخلة يدوياً، وليست من الحسابات مباشرة', W - 28, 74);
+    ctx.textAlign = 'left'; ctx.direction = 'ltr'; ctx.fillStyle = '#1e293b'; ctx.font = '800 44px Tajawal, sans-serif'; ctx.fillText(String(total), 30, 62);
+    const base = H - 52, mx = Math.max(1, ...ps.map(p => Number(pl[p.key].posts) || 0)), bw = 62, gap = (W - 60 - bw * ps.length) / Math.max(1, ps.length - 1);
+    ps.forEach((p, i) => {
+      const n = Number(pl[p.key].posts) || 0, hh = n ? 14 + (n / mx) * 110 : 5, x = 30 + i * (bw + gap);
+      ctx.fillStyle = n ? p.neon : '#b8c2d3'; rr(ctx, x, base - hh, bw, hh, 6); ctx.fill();
+      ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center'; ctx.direction = 'ltr'; ctx.font = '800 24px Tajawal, sans-serif'; ctx.fillText(String(n), x + bw / 2, base - hh - 8);
+      ctx.fillStyle = '#475569'; ctx.direction = 'rtl'; ctx.font = '700 22px Tajawal, sans-serif'; ctx.fillText(pl[p.key].name || p.name, x + bw / 2, base + 30);
+    });
   } else {
     const d = pl[cur.key];
     glyphCanvas(ctx, cur.key, 36, 40, 120);
     ctx.fillStyle = '#1e293b'; ctx.font = '800 56px Tajawal, sans-serif'; ctx.textAlign = 'left'; ctx.direction = 'rtl';
     ctx.fillText(d.name || cur.name, 190, 112);
     ctx.fillStyle = '#475569'; ctx.font = '700 40px Tajawal, sans-serif';
-    ctx.fillText('منشورات: ' + fmtN(d.posts), 190, 190); ctx.fillText('مشاهدات: ' + fmtN(d.views), 190, 246);
+    ctx.fillText('منشورات: ' + fmtNA(d.posts), 190, 176); ctx.fillText('مشاهدات: ' + fmtNA(d.views), 190, 226);
+    ctx.fillStyle = '#64748b'; ctx.font = '700 22px Tajawal, sans-serif'; ctx.fillText('إدخال يدوي', 190, 266);
   }
   wb.tex.needsUpdate = true;
 }
@@ -619,15 +623,26 @@ function fmtTime(iso) {
   try { return new Date(iso).toLocaleString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }); } catch { return '—'; }
 }
 function trunc(s, n) { s = s || ''; return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+const FRESH_MS = 3 * 3600e3;
+function ageOf(st) { return st && st.updated_at ? Date.now() - new Date(st.updated_at).getTime() : Infinity; }
+function isLive(st) { return !!st && st.state === 'active' && ageOf(st) <= FRESH_MS; }   // 'active' only counts while the timestamp is fresh
+function isStaleActive(st) { return !!st && st.state === 'active' && !isLive(st); }
+function ageText(ms) {
+  if (!isFinite(ms)) return 'بلا توقيت';
+  const m = Math.floor(ms / 60000); if (m < 60) return 'قبل ' + Math.max(1, m) + ' دقيقة';
+  const h = Math.floor(m / 60); if (h < 48) return 'قبل ' + h + ' ساعة';
+  return 'قبل ' + Math.floor(h / 24) + ' يوم';
+}
+function fmtNA(n) { return (n === null || n === undefined || isNaN(Number(n))) ? 'غير متاح' : Number(n).toLocaleString('en-US'); }
 function applyStatus(data) {
   STATUS = data;
   let active = 0;
   for (const key of Object.keys(AGENTS)) {
     const st = (data.agents && data.agents[key]) || { state: 'idle' };
-    const on = st.state === 'active';
+    const on = isLive(st);
     if (on) active++;
     const rig = rigs[key]; if (rig) { rig.active = on; (rig.screens || []).forEach(s => { s.active = on; }); }
-    const plate = plateEls[key]; if (plate) plate.classList.toggle('active', on);
+    const plate = plateEls[key]; if (plate) { plate.classList.toggle('active', on); plate.classList.toggle('stale', isStaleActive(st)); }
   }
   window.__hasanActive = active;
   if (!curCo) document.getElementById('active-count').textContent = String(active);
@@ -659,17 +674,17 @@ const sheet = document.getElementById('sheet'), overlay = document.getElementByI
 function openSheet(key) {
   const a = ALLA[key];
   const st = (STATUS.agents && STATUS.agents[key]) || { state: 'idle', task: '—', last_output: '—' };
-  const on = st.state === 'active';
+  const on = isLive(st), stale = isStaleActive(st);
   if (a.empty) { st.task = 'بانتظار تثبيت وكيل غوست'; st.last_output = '—'; st.updated_at = null; }
   document.getElementById('sheet-role').textContent = a.name;
   document.getElementById('sheet-role').style.color = a.color;
   document.getElementById('sheet-key').textContent = a.en;
   const pill = document.getElementById('sheet-state');
-  pill.textContent = a.empty ? '○ شاغر' : (on ? '● يعمل الآن' : '○ خامل');
-  pill.className = 'state-pill ' + (on ? 'on' : 'off');
+  pill.textContent = a.empty ? '○ شاغر' : (on ? '● يعمل الآن' : (stale ? '◌ بيانات قديمة' : '○ خامل'));
+  pill.className = 'state-pill ' + (on ? 'on' : (stale ? 'stale' : 'off'));
   document.getElementById('sheet-task').textContent = st.task || '—';
   document.getElementById('sheet-output').textContent = st.last_output || '—';
-  document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) : '—';
+  document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) + ' · ' + ageText(ageOf(st)) + (stale ? ' (الحالة المسجلة: نشط، لم تُحدَّث)' : '') : '—';
   const sch = st.scheduled;
   const rowS = document.getElementById('row-sched');
   if (sch && (sch.count != null || (sch.titles && sch.titles.length))) {
@@ -698,12 +713,12 @@ function openPlatforms() {
     return `<div class="pcard" style="--pc:${p.neon}">
       <div class="picon"><svg width="30" height="30" viewBox="0 0 24 24">${glyphSVG(p.key, true)}</svg></div>
       <div class="pname">${d.name || p.name}</div>
-      <div class="prow"><span>منشورات</span><b>${fmtN(d.posts)}</b></div>
-      <div class="prow"><span>مشاهدات</span><b>${fmtN(d.views)}</b></div>
-      <div class="prow"><span>متابعون</span><b>${fmtN(d.audience)}</b></div>
+      <div class="prow"><span>منشورات</span><b>${fmtNA(d.posts)}</b></div>
+      <div class="prow"><span>مشاهدات</span><b>${fmtNA(d.views)}</b></div>
+      <div class="prow"><span>متابعون</span><b>${fmtNA(d.audience)}</b></div>
       ${d.note ? `<div class="pnote">${d.note}</div>` : ''}
     </div>`;
-  }).join('');
+  }).join('') + '<div class="pfoot">هذه الأرقام تُدخَل يدوياً في ملف الحالة، ولا تُقرأ من الحسابات مباشرة. «غير متاح» تعني أنها غير مقاسة.</div>';
   psheet.classList.remove('hidden');
   overlay.classList.remove('hidden');
 }
@@ -721,7 +736,6 @@ function tickClock() {
   const now = new Date();
   document.getElementById('clock').textContent = now.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
 }
-setInterval(() => { wbCount += 1 + Math.floor(Math.random() * 6); }, 2400);
 const clock = new THREE.Clock();
 let lastScreen = 0;
 function frame() {
