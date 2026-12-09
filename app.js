@@ -32,6 +32,18 @@ const AGENTS = {
   manager:    { name: 'المدير العام',    en: 'General manager',  color: '#ffd75e', skin: '#e0a878', hair: '#1c1c22', x: 440, y: 430, rot: 0, big: true, hairStyle: 'full' },
 };
 
+/* ---------- second company (ghost): same layout, empty desks ---------- */
+const GHOST_TX = 1150; // screen-space shift: sits to the right of Hasan's office
+const GHOST = {};
+for (const [k, a] of Object.entries(AGENTS)) {
+  GHOST['g_' + k] = Object.assign({}, a, {
+    name: a.big ? 'مكتب المدير — شاغر' : 'مكتب شاغر',
+    en: a.big ? 'Manager desk — vacant' : 'Vacant desk',
+    empty: true, dx: GHOST_TX,
+  });
+}
+const ALLA = Object.assign({}, AGENTS, GHOST);
+
 const FALLBACK_STATUS = {
   updated_at: '2026-12-08T22:30:00+03:00',
   agents: {
@@ -231,6 +243,7 @@ function deskUnit(a) {
     return `<g class="hit" data-key=""><polygon points="${c1} ${c2} ${c3} ${c4}" fill="#000" fill-opacity="0"/></g>`;
   })() });
 
+  if (a.empty) return parts.filter(p => p.ord !== 1.5 && p.ord !== 6 && p.ord !== 7);
   return parts;
 }
 
@@ -290,7 +303,7 @@ const svg = document.getElementById('scene');
 const platesLayer = document.getElementById('plates');
 const FLOOR = { x: -30, y: -30, w: 660, h: 520 };
 const WALL_H = 150;
-let baseVB = null, vb = null;
+let baseVB = null, vb = null, vbA = null, vbB = null, curCo = 0;
 
 /* ---------- whiteboard screens: live chart + per-platform rotation ---------- */
 function wbChartScreen() {
@@ -353,13 +366,8 @@ setInterval(() => {
   }, 300);
 }, 6500);
 
-function buildScene() {
-  let out = `<defs>
-    <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141d33"/><stop offset="1" stop-color="#0b1120"/>
-    </linearGradient>
-  </defs>`;
-
+function officeSVG(agents, o) {
+  let out = '';
   const fx = FLOOR.x, fy = FLOOR.y, fw = FLOOR.x + FLOOR.w, fh = FLOOR.y + FLOOR.h;
 
   // back walls (far edges) with neon strips
@@ -372,8 +380,8 @@ function buildScene() {
   // neon sign on back wall, near the corner so it sits over the room
   const [sx, sy] = P(60, fy, 118);
   out += `<g class="neon-sign" transform="translate(${sx},${sy})">
-    <text x="0" y="0" font-size="26" font-weight="800" text-anchor="middle" fill="#7deafc">فريق حسن</text>
-    <text x="0" y="21" font-size="10" text-anchor="middle" fill="#3d7f8f">HASAN TEAM HQ</text>
+    <text x="0" y="0" font-size="26" font-weight="800" text-anchor="middle" fill="#7deafc">${o.sign}</text>
+    <text x="0" y="21" font-size="10" text-anchor="middle" fill="#3d7f8f">${o.sub}</text>
   </g>`;
 
   // wall clock on the left wall - real time, driven by tickClock()
@@ -389,9 +397,9 @@ function buildScene() {
     <circle r="16" fill="#0b1220" stroke="#2a3a5e" stroke-width="2"/>
     <circle r="13.2" fill="none" stroke="#16223c" stroke-width=".8"/>
     ${ticks}
-    <line id="hrHand" x1="0" y1="2" x2="0" y2="-7" stroke="#e8eefb" stroke-width="2.4" stroke-linecap="round"/>
-    <line id="minHand" x1="0" y1="2" x2="0" y2="-10.5" stroke="#7deafc" stroke-width="1.8" stroke-linecap="round"/>
-    <line id="secHand" x1="0" y1="3" x2="0" y2="-11.5" stroke="#fb7185" stroke-width=".9" stroke-linecap="round"/>
+    <line id="hrHand${o.sfx}" x1="0" y1="2" x2="0" y2="-7" stroke="#e8eefb" stroke-width="2.4" stroke-linecap="round"/>
+    <line id="minHand${o.sfx}" x1="0" y1="2" x2="0" y2="-10.5" stroke="#7deafc" stroke-width="1.8" stroke-linecap="round"/>
+    <line id="secHand${o.sfx}" x1="0" y1="3" x2="0" y2="-11.5" stroke="#fb7185" stroke-width=".9" stroke-linecap="round"/>
     <circle r="1.4" fill="#e8eefb"/>
   </g>`;
 
@@ -435,11 +443,13 @@ function buildScene() {
   out += `<polygon points="${facePts([[fx,256,60],[fx,366,60],[fx,366,120],[fx,256,120]])}" fill="#dfe7f2"/>`;
   // live chart in the board's wall plane: animated bars, marching trend line, ticking counter
   const [wbx, wby] = P(fx, 366, 120);
-  out += `<g transform="matrix(0.8660254,-0.5,0,1,${wbx},${wby})"><g id="wb-screen">${wbChartScreen()}</g></g>`;
-  out += `<polygon class="wb-hit" points="${facePts([[fx,250,55],[fx,372,55],[fx,372,125],[fx,250,125]])}" fill="rgba(0,0,0,0)" pointer-events="all"/>`;
+  if (!o.empty) {
+    out += `<g transform="matrix(0.8660254,-0.5,0,1,${wbx},${wby})"><g id="wb-screen">${wbChartScreen()}</g></g>`;
+    out += `<polygon class="wb-hit" points="${facePts([[fx,250,55],[fx,372,55],[fx,372,125],[fx,250,125]])}" fill="rgba(0,0,0,0)" pointer-events="all"/>`;
+  }
 
   // rug under manager
-  const m = AGENTS.manager;
+  const m = agents.manager || agents.g_manager;
   const rc = [P(m.x - 110, m.y - 75, 0.5), P(m.x + 110, m.y - 75, 0.5), P(m.x + 110, m.y + 90, 0.5), P(m.x - 110, m.y + 90, 0.5)];
   out += `<polygon points="${rc.join(' ')}" fill="#1a1430" fill-opacity=".85" stroke="#ffd75e" stroke-opacity=".18"/>`;
 
@@ -454,7 +464,7 @@ function buildScene() {
   items.push({ k: 880, svg: bookshelf(600, 280) });
   items.push({ k: 1030, svg: plant(560, 470) });
 
-  for (const [key, a] of Object.entries(AGENTS)) {
+  for (const [key, a] of Object.entries(agents)) {
     for (const part of deskUnit(a)) {
       items.push({ k: (a.x + a.y) + part.ord * 0.01, key, svg: part.svg });
     }
@@ -467,7 +477,7 @@ function buildScene() {
       if (openKey) html += '</g>';
       openKey = it.key;
       if (it.key) {
-        const a = AGENTS[it.key];
+        const a = agents[it.key];
         html += `<g class="unit" data-key="${it.key}" style="--ac:${a.color}">`;
       }
     }
@@ -475,20 +485,36 @@ function buildScene() {
   }
   if (openKey) html += '</g>';
   out += html;
+  return out;
+
+}
+
+function buildScene() {
+  let out = `<defs>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141d33"/><stop offset="1" stop-color="#0b1120"/>
+    </linearGradient>
+  </defs>`;
+  const fx = FLOOR.x, fy = FLOOR.y, fw = FLOOR.x + FLOOR.w, fh = FLOOR.y + FLOOR.h;
+  const fc = [P(fx, fy, 0), P(fw, fy, 0), P(fw, fh, 0), P(fx, fh, 0)];
+  out += officeSVG(AGENTS, { sign: 'فريق حسن', sub: 'HASAN TEAM HQ', sfx: '', empty: false });
+  out += `<g class="company-b" transform="translate(${GHOST_TX},0)">` +
+    officeSVG(GHOST, { sign: 'شركة غوست', sub: 'GHOST CO', sfx: '_g', empty: true }) + `</g>`;
 
   svg.innerHTML = out;
 
-  // base viewBox: floor corners + wall top + plate headroom
+  // base viewBox: Hasan's office; the second company is reached with the tabs
   const corners = fc.concat([P(fx, fy, WALL_H), P(fx, fh, WALL_H), P(fw, fy, WALL_H)]);
   const xs = corners.map(p => p[0]), ys = corners.map(p => p[1]);
   const minX = Math.min(...xs) - 46, maxX = Math.max(...xs) + 46;
   const minY = Math.min(...ys) - 40, maxY = Math.max(...ys) + 52;
   baseVB = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
-  // default view: zoomed ~1.35x into the office, biased up to keep the walls/sign visible
   const zf = 1.3;
   const [ccx, ccy] = P(300, 240, 0);
   const zw = baseVB.w / zf, zh = baseVB.h / zf;
-  vb = { x: ccx - zw / 2, y: ccy - zh / 2 - zh * 0.16, w: zw, h: zh };
+  vbA = { x: ccx - zw / 2, y: ccy - zh / 2 - zh * 0.16, w: zw, h: zh };
+  vbB = { x: vbA.x + GHOST_TX, y: vbA.y, w: vbA.w, h: vbA.h };
+  vb = Object.assign({}, vbA);
   setVB();
 
   // wire hit areas
@@ -506,8 +532,8 @@ function buildScene() {
   if (wbHit) wbHit.addEventListener('click', () => { if (!moved) openPlatforms(); });
 
   // HTML plates
-  platesLayer.innerHTML = Object.entries(AGENTS).map(([key, a]) =>
-    `<div class="hplate" data-key="${key}" style="--ac:${a.color}">
+  platesLayer.innerHTML = Object.entries(ALLA).map(([key, a]) =>
+    `<div class="hplate${a.empty ? ' vacant' : ''}" data-key="${key}" style="--ac:${a.color}">
       <span class="hplate-led"></span>
       <span class="hplate-name">${a.name}</span>
     </div>`).join('');
@@ -519,8 +545,9 @@ function buildScene() {
 /* ---------- plates overlay ---------- */
 const wrap = document.querySelector('.scene-wrap');
 let viewK = 1, viewTx = 0, viewTy = 0;
-function worldToScreen(wx, wy, wz) {
-  const [px, py] = P(wx, wy, wz);
+function worldToScreen(wx, wy, wz, dx) {
+  const [px0, py] = P(wx, wy, wz);
+  const px = px0 + (dx || 0);
   const rect = wrap.getBoundingClientRect();
   const scale = Math.min(rect.width / vb.w, rect.height / vb.h);
   const ox = (rect.width - vb.w * scale) / 2, oy = (rect.height - vb.h * scale) / 2;
@@ -530,12 +557,12 @@ function worldToScreen(wx, wy, wz) {
 function layoutPlates() {
   if (!vb) return;
   platesLayer.querySelectorAll('.hplate').forEach(el => {
-    const a = AGENTS[el.dataset.key];
+    const a = ALLA[el.dataset.key];
     let z = a.big ? 152 : 108;
     if (a.plateUp) z += 30;
     const ax = a.big ? a.x - 85 : a.x;
     const ay = a.big ? a.y + 10 : a.y;
-    const [sx, sy] = worldToScreen(ax, ay, z);
+    const [sx, sy] = worldToScreen(ax, ay, z, a.dx || 0);
     el.style.transform = `translate(-50%,-100%) translate(${sx}px,${sy}px)`;
   });
 }
@@ -585,6 +612,20 @@ function applyView() {
   wrap.addEventListener('dblclick', () => { viewK = 1; viewTx = 0; viewTy = 0; applyView(); });
 })();
 
+function focusCompany(i) {
+  curCo = i;
+  vb = Object.assign({}, i ? vbB : vbA);
+  viewK = 1; viewTx = 0; viewTy = 0;
+  svg.style.transform = '';
+  setVB();
+  document.querySelectorAll('#tabs .tab').forEach((b, n) => b.classList.toggle('on', n === i));
+  document.getElementById('hud-title').textContent = i ? 'شركة غوست' : 'فريق حسن';
+  document.getElementById('feed').style.visibility = i ? 'hidden' : '';
+  document.getElementById('active-count').textContent = i ? '0' : String(window.__hasanActive || 0);
+  document.getElementById('hud-sub').textContent = i ? 'مكاتب شاغرة · بانتظار وكلاء غوست' : window.__hasanSub || '';
+}
+document.querySelectorAll('#tabs .tab').forEach((b, n) => b.addEventListener('click', () => focusCompany(n)));
+
 function setVB() {
   svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   layoutPlates();
@@ -615,10 +656,12 @@ function applyStatus(data) {
     const plate = platesLayer.querySelector(`.hplate[data-key="${key}"]`);
     if (plate) plate.classList.toggle('active', on);
   }
-  document.getElementById('active-count').textContent = String(active);
+  window.__hasanActive = active;
+  if (!curCo) document.getElementById('active-count').textContent = String(active);
   const upd = data.updated_at ? fmtTime(data.updated_at) : '—';
   const stale = data.updated_at && (Date.now() - new Date(data.updated_at).getTime()) > 3 * 3600e3;
-  document.getElementById('hud-sub').textContent = stale ? `آخر تحديث: ${upd} (قديمة)` : `آخر تحديث: ${upd}`;
+  window.__hasanSub = stale ? `آخر تحديث: ${upd} (قديمة)` : `آخر تحديث: ${upd}`;
+  if (!curCo) document.getElementById('hud-sub').textContent = stale ? `آخر تحديث: ${upd} (قديمة)` : `آخر تحديث: ${upd}`;
 
   // live feed of latest outputs
   const lines = Object.entries(AGENTS).map(([key, a]) => {
@@ -646,14 +689,15 @@ async function poll() {
 /* ---------- bottom sheet ---------- */
 const sheet = document.getElementById('sheet'), overlay = document.getElementById('sheet-overlay');
 function openSheet(key) {
-  const a = AGENTS[key];
+  const a = ALLA[key];
   const st = (STATUS.agents && STATUS.agents[key]) || { state: 'idle', task: '—', last_output: '—' };
   const on = st.state === 'active';
+  if (a.empty) { st.task = 'بانتظار تثبيت وكيل غوست'; st.last_output = '—'; st.updated_at = null; }
   document.getElementById('sheet-role').textContent = a.name;
   document.getElementById('sheet-role').style.color = a.color;
   document.getElementById('sheet-key').textContent = a.en;
   const pill = document.getElementById('sheet-state');
-  pill.textContent = on ? '● يعمل الآن' : '○ خامل';
+  pill.textContent = a.empty ? '○ شاغر' : (on ? '● يعمل الآن' : '○ خامل');
   pill.className = 'state-pill ' + (on ? 'on' : 'off');
   document.getElementById('sheet-task').textContent = st.task || '—';
   document.getElementById('sheet-output').textContent = st.last_output || '—';
@@ -699,12 +743,22 @@ function closePlatforms() { psheet.classList.add('hidden'); overlay.classList.ad
 document.getElementById('psheet-close').addEventListener('click', closePlatforms);
 
 /* ---------- clocks (HUD digital + wall analog) ---------- */
+function tickHands(sfx, now) {
+  const minH = document.getElementById('minHand' + sfx), hrH = document.getElementById('hrHand' + sfx), secH = document.getElementById('secHand' + sfx);
+  if (minH) {
+    const s = now.getSeconds(), m = now.getMinutes(), h = now.getHours() % 12;
+    secH.setAttribute('transform', `rotate(${s * 6})`);
+    minH.setAttribute('transform', `rotate(${m * 6 + s * 0.1})`);
+    hrH.setAttribute('transform', `rotate(${h * 30 + m * 0.5})`);
+  }
+}
 function tickClock() {
   const now = new Date();
+  tickHands('_g', now);
   document.getElementById('clock').textContent =
     now.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
   const minH = document.getElementById('minHand'), hrH = document.getElementById('hrHand'), secH = document.getElementById('secHand');
-  if (minH) {
+  if (minH && minH) {
     const s = now.getSeconds(), m = now.getMinutes(), h = now.getHours() % 12;
     secH.setAttribute('transform', `rotate(${s * 6})`);
     minH.setAttribute('transform', `rotate(${m * 6 + s * 0.1})`);
@@ -729,5 +783,7 @@ setInterval(tickClock, 1000);
 // deep-link hook for previews/tests
 if (location.hash.startsWith('#open=')) {
   const k = decodeURIComponent(location.hash.slice(6));
-  if (k === 'platforms') openPlatforms(); else if (AGENTS[k]) openSheet(k);
+  if (k === 'platforms') openPlatforms(); else if (ALLA[k]) openSheet(k);
 }
+
+if (location.hash === '#co=ghost') focusCompany(1);
