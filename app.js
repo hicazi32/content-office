@@ -53,6 +53,7 @@ const PLATFORMS = [
   { key: 'instagram', name: 'إنستغرام', neon: '#e0559a' },
   { key: 'x',         name: 'إكس',      neon: '#e8eefb' },
   { key: 'threads',   name: 'ثريدز',    neon: '#c9d4ea' },
+  { key: 'youtube',   name: 'يوتيوب',   neon: '#ff5a5a' },
 ];
 function glyphSVG(key, dark) {
   const ink = dark ? '#f2f6ff' : '#0f172a';
@@ -60,6 +61,7 @@ function glyphSVG(key, dark) {
   if (key === 'tiktok') return `<g fill="none" stroke-linecap="round" stroke-width="3"><path d="M15 4.5v9a4.5 4.5 0 1 1-3-4.3" stroke="#fe2c55" transform="translate(.9,.9)"/><path d="M15 4.5v9a4.5 4.5 0 1 1-3-4.3" stroke="#25f4ee" transform="translate(-.9,-.9)"/><path d="M15 4.5v9a4.5 4.5 0 1 1-3-4.3" stroke="${ink}"/><path d="M15 4.5c.6 2.6 2.2 4.2 4.8 4.7" stroke="${ink}"/></g>`;
   if (key === 'instagram') return `<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#d62976" stroke-width="2.4"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="#d62976" stroke-width="2.4"/><circle cx="17.4" cy="6.6" r="1.6" fill="#d62976"/>`;
   if (key === 'x') return `<path d="M4.5 4.5l15 15M19.5 4.5l-15 15" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+  if (key === 'youtube') return `<rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#ff0033"/><path d="M10 8.8l5.6 3.2-5.6 3.2z" fill="#fff"/>`;
   if (key === 'threads') return `<text x="12" y="18.5" text-anchor="middle" font-size="20" font-weight="800" fill="${ink}" font-family="Arial, sans-serif">@</text>`;
   return '';
 }
@@ -638,8 +640,9 @@ function ageIso(iso) { return iso ? Date.now() - new Date(iso).getTime() : Infin
 function liveVal(obj, f) {   // a number is only a number if it is finite; { value, read_at } carries its own read time
   if (!obj) return { v: null, at: null };
   let x = obj[f], at = null;
-  if (x && typeof x === 'object' && !Array.isArray(x)) { at = x.read_at || null; x = x.value; }
+  if (x && typeof x === 'object' && !Array.isArray(x)) { at = x.read_at || x.read_time || null; x = x.value; }
   if (!at && obj.field_read_at && obj.field_read_at[f]) at = obj.field_read_at[f];
+  if (!at && obj[f] && typeof obj[f] === 'object' && obj[f].read_time) at = obj[f].read_time;
   return { v: (typeof x === 'number' && isFinite(x)) ? x : null, at };
 }
 function liveFmt(o) { return o.v === null ? NA : o.v.toLocaleString('en-US'); }
@@ -777,6 +780,8 @@ function openPlatforms() {
   document.getElementById('plat-grid').innerHTML = banner + PLATFORMS.map(p => {
     const d = LIVE.state === 'ok' ? LIVE.by[p.key] : null;
     const stale = d ? platStale(d) : false;
+    const note = f => { const x = d && d[f]; return x && typeof x === 'object' && x.note ? `<div class="pnote">${f === 'views' || f === 'interactions' ? x.note : ''}</div>` : ''; };
+    const hasPT = liveVal(d, 'photos').v !== null || liveVal(d, 'text_posts').v !== null;
     const cell = f => { const o = liveVal(d, f); const own = o.at && o.at !== platRead(d) ? ` <small>(${ageText(ageIso(o.at))})</small>` : ''; return `<b>${liveFmt(o)}${o.v === null ? '' : own}</b>`; };
     const lp = d && d.last_post, sc = d && d.scheduled;
     const lastPost = lp && (lp.title || lp.at) ? `${lp.title ? trunc(lp.title, 40) : ''}${lp.at ? ' · ' + fmtTime(lp.at) : ''}` : NA;
@@ -785,17 +790,16 @@ function openPlatforms() {
     return `<div class="pcard${stale ? ' stale' : ''}" style="--pc:${p.neon}">
       <div class="picon"><svg width="30" height="30" viewBox="0 0 24 24">${glyphSVG(p.key, true)}</svg></div>
       <div class="pname">${p.name}</div>
-      <div class="pread ${stale ? 'bad' : ''}">${rd ? 'قراءة ' + ageText(ageIso(rd)) + (stale ? ' (قديمة)' : '') : 'لا توجد قراءة'}</div>
+      <div class="pread ${stale ? 'bad' : ''}">${rd ? 'قراءة ' + ageText(ageIso(rd)) + (stale ? ' (قديمة)' : '') : 'لا توجد قراءة'}${d && d.read_label ? (/snapshot/i.test(d.read_label) ? ' · لقطة بعد النشر، وليست قراءة 24 ساعة أو 7 أيام' : ' · ' + d.read_label) : ''}</div>
       <div class="prow"><span>منشورات</span>${cell('posts')}</div>
       <div class="prow"><span>ريلز</span>${cell('reels')}</div>
-      <div class="prow"><span>صور</span>${cell('photos')}</div>
-      <div class="prow"><span>منشورات نصية</span>${cell('text_posts')}</div>
-      <div class="prow wide"><span>آخر منشور</span><b>${lastPost}</b></div>
+      ${hasPT || !d || liveVal(d, 'static_and_text_posts').v === null ? `<div class="prow"><span>صور</span>${cell('photos')}</div><div class="prow"><span>منشورات نصية</span>${cell('text_posts')}</div>` : `<div class="prow"><span>صور ونصوص</span>${cell('static_and_text_posts')}</div>`}
+      <div class="prow wide"><span>آخر منشور</span><b>${lastPost}</b></div>${lp && lp.last_reel_at ? `<div class="prow wide"><span>آخر ريل</span><b>${fmtTime(lp.last_reel_at)}</b></div>` : ''}
       <div class="prow wide"><span>مجدول</span><b>${sched}</b></div>
-      <div class="prow"><span>مشاهدات</span>${cell('views')}</div>
-      <div class="prow"><span>تفاعلات</span>${cell('interactions')}</div>
+      <div class="prow"><span>مشاهدات</span>${cell('views')}</div>${note('views')}
+      <div class="prow"><span>تفاعلات</span>${cell('interactions')}</div>${note('interactions')}
       <div class="prow"><span>متابعون</span>${cell('followers')}</div>
-      ${weeklyRow(d)}
+      ${weeklyRow(d)}${d && d.note ? `<div class="pnote">${d.note}</div>` : ''}
     </div>`;
   }).join('') + '<div class="pfoot">كل رقم هنا يأتي من آخر قراءة حقيقية للحساب كما سجّلها وكيل النشر. «غير متوفر» تعني أنه لم يُقَس، ولا يُعرض أي رقم مكتوب يدوياً.</div>';
   psheet.classList.remove('hidden');
