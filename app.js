@@ -30,18 +30,18 @@ const ALLA = Object.assign({}, AGENTS, GHOST);
 const FALLBACK_STATUS = {
   updated_at: '2026-12-08T22:30:00+03:00',
   agents: {
-    trends:     { state: 'active', task: 'مسح الترندات اليومي', last_output: 'تقرير ترندات جاهز لدى المدير', updated_at: '2026-12-07T13:30:00+03:00' },
-    analysis:   { state: 'idle', task: 'بانتظار نتائج أول منشور', last_output: 'ترتيب المواضيع الخمسة جاهز', updated_at: '2026-12-07T13:30:00+03:00' },
-    creative:   { state: 'idle', task: 'بانتظار أول بريف', last_output: '5 سكريبتات معتمدة من المستخدم', updated_at: '2026-12-07T13:30:00+03:00',
+    trends:     { state: 'active', last_output: 'تقرير ترندات جاهز لدى المدير', updated_at: '2026-12-07T13:30:00+03:00' },
+    analysis:   { state: 'idle', last_output: 'ترتيب المواضيع الخمسة جاهز', updated_at: '2026-12-07T13:30:00+03:00' },
+    creative:   { state: 'idle', last_output: '5 سكريبتات معتمدة من المستخدم', updated_at: '2026-12-07T13:30:00+03:00',
                   scheduled: { count: 4, titles: ['ريل ٢ — سكريبت معتمد', 'ريل ٣ — سكريبت معتمد', 'ريل ٤ — سكريبت معتمد', 'ريل ٥ — سكريبت معتمد'] } },
-    montage:    { state: 'active', task: 'بناء الريلات 2-5 بنفس أسلوب ريل 1 المعتمد', last_output: 'ريل 1 المعتمد جاهز', updated_at: '2026-12-07T16:29:00+03:00',
+    montage:    { state: 'active', last_output: 'ريل 1 المعتمد جاهز', updated_at: '2026-12-07T16:29:00+03:00',
                   last_edit: 'ريل ١ v6 — النسخة المعتمدة',
                   scheduled: { count: 4, titles: ['ريل ٢ — قيد الإنتاج', 'ريل ٣ — قيد الإنتاج', 'ريل ٤ — قيد الإنتاج', 'ريل ٥ — قيد الإنتاج'] } },
-    direction:  { state: 'idle', task: 'بانتظار أول بريف إخراج', last_output: 'سلّم شخصية كاملة الجسم ب4 وضعيات + 4 حالات فم بمنظرين', updated_at: '2026-12-07T16:27:00+03:00' },
-    quality:    { state: 'active', task: 'مراجعة الريلات 2-5 عند وصولها', last_output: 'مراجعة ريل 1 v6 الشاملة', updated_at: '2026-12-07T16:29:00+03:00' },
-    publishing: { task: 'نشر الريلات المجدولة على المنصات' },
-    account:    { state: 'idle', task: 'بانتظار أول طلب تعديل', last_output: 'انضم للفريق: مسؤول تعديلات وحذف المنشورات وإعدادات الصفحة', updated_at: '2026-12-07T19:33:00+03:00' },
-    manager:    { state: 'active', task: 'متابعة الإنتاج الكامل بعد اعتماد النموذج', last_output: 'ريل 1 النموذج اعتُمد من حسن', updated_at: '2026-12-07T16:29:00+03:00',
+    direction:  { state: 'idle', last_output: 'سلّم شخصية كاملة الجسم ب4 وضعيات + 4 حالات فم بمنظرين', updated_at: '2026-12-07T16:27:00+03:00' },
+    quality:    { state: 'active', last_output: 'مراجعة ريل 1 v6 الشاملة', updated_at: '2026-12-07T16:29:00+03:00' },
+    publishing: { },
+    account:    { state: 'idle', last_output: 'انضم للفريق: مسؤول تعديلات وحذف المنشورات وإعدادات الصفحة', updated_at: '2026-12-07T19:33:00+03:00' },
+    manager:    { state: 'active', last_output: 'ريل 1 النموذج اعتُمد من حسن', updated_at: '2026-12-07T16:29:00+03:00',
                   scheduled: { count: 4, titles: ['ريل ٢ — قيد الإنتاج', 'ريل ٣ — قيد الإنتاج', 'ريل ٤ — قيد الإنتاج', 'ريل ٥ — قيد الإنتاج'] } },
   },
 };
@@ -671,7 +671,7 @@ async function pollLive() {
 function effAgent(key, data) {
   const base = (data.agents && data.agents[key]) || { state: 'idle' };
   if (key !== 'publishing') return base;
-  const st = { task: base.task };
+  const st = {};
   if (LIVE.state !== 'ok') return Object.assign(st, { state: 'unknown', last_output: null, updated_at: null, last_published: null, nolive: true });
   const ags = [LIVE.agent, ...Object.values(LIVE.by).map(o => o.agent)].filter(a => a && a.last_activity_at).sort((x, y) => new Date(y.last_activity_at) - new Date(x.last_activity_at));
   const ag = ags[0];
@@ -738,7 +738,8 @@ function openSheet(key) {
   const pill = document.getElementById('sheet-state');
   pill.textContent = a.empty ? '○ شاغر' : (on ? '● يعمل الآن' : (st.nolive ? '◌ ' + NA : (stale ? '◌ بيانات قديمة' : '○ خامل')));
   pill.className = 'state-pill ' + (on ? 'on' : (stale ? 'stale' : 'off'));
-  document.getElementById('sheet-task').textContent = st.task || '—';
+  // privacy: the public page shows only the state of the work, never the task text
+  document.getElementById('sheet-task').textContent = a.empty ? st.task : (st.nolive ? NA : (on ? 'شغّال' : (st.state === 'done' ? 'خلص' : 'واقف')));
   document.getElementById('sheet-output').textContent = st.last_output || (key === 'publishing' ? NA : '—');
   document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) + ' · ' + ageText(ageOf(st)) + (stale ? ' (الحالة المسجلة: نشط، لم تُحدَّث)' : '') : (key === 'publishing' ? NA : '—');
   const sch = st.scheduled;
