@@ -719,7 +719,12 @@ function feedShow() {
   feedPage = feedPage % pages;
   tr.style.transform = `translateY(${-feedPage * 44}px)`;
 }
-setInterval(() => { feedPage++; feedShow(); }, 4000);
+/* swap pages while the track is faded out, so no row is ever seen cut by the panel edge */
+setInterval(() => {
+  const tr = document.getElementById('feed-track'); if (!tr) return;
+  tr.style.opacity = '0';
+  setTimeout(() => { feedPage++; feedShow(); setTimeout(() => { tr.style.opacity = '1'; }, 240); }, 200);
+}, 4200);
 async function poll() {
   pollLive();
   try {
