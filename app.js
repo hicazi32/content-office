@@ -707,8 +707,19 @@ function applyStatus(data) {
     const st = effAgent(key, data);
     return `<div class="feed-line" style="--fc:${a.color}"><span class="f-led"></span><span class="f-name">${a.name}</span><span class="f-out">${st.last_output || (key === 'publishing' ? NA : '—')}</span></div>`;
   });
-  document.getElementById('feed-track').innerHTML = lines.join('') + lines.join('');
+  const odd = lines.length % 2 ? '<div class="feed-line"></div>' : '';
+  document.getElementById('feed-track').innerHTML = lines.join('') + odd;
+  feedShow();
 }
+/* results feed: whole rows only, two at a time, paged (the old continuous scroll cut rows in half) */
+let feedPage = 0;
+function feedShow() {
+  const tr = document.getElementById('feed-track'); if (!tr) return;
+  const pages = Math.max(1, Math.ceil(tr.children.length / 2));
+  feedPage = feedPage % pages;
+  tr.style.transform = `translateY(${-feedPage * 44}px)`;
+}
+setInterval(() => { feedPage++; feedShow(); }, 4000);
 async function poll() {
   pollLive();
   try {
