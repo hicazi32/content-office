@@ -1,8 +1,8 @@
 {
-  "read_at": "2026-12-09T19:17:00+03:00",
+  "read_at": "2026-12-12T20:40:17+03:00",
   "agent": {
-    "status": "active",
-    "last_activity_at": "2026-12-09T19:17:00+03:00"
+    "status": "done",
+    "last_activity_at": "2026-12-12T20:08:18+03:00"
   },
   "platforms": {
     "facebook": {
@@ -76,18 +76,31 @@
     },
     "youtube": {
       "platform": "youtube",
-      "read_at": "2026-12-09T19:03:00+03:00",
-      "posts": {
-        "value": 0,
-        "read_time": "2026-12-09T19:03:00+03:00"
+      "read_at": "2026-12-12T20:40:17+03:00",
+      "read_label": "تحقّق من المنشور العام، لا من الإحصائيات الخاصة",
+      "last_post": {
+        "title": "ميزة بأندرويد ما بتسمع الصوت، بتفحص الجهاز",
+        "at": "2026-12-12T20:08:18+03:00",
+        "url": "https://youtube.com/shorts/oNehTeR3fjo?feature=share"
       },
-      "reels": null,
-      "last_post": null,
-      "scheduled": null,
-      "views": null,
-      "interactions": null,
-      "followers": null,
-      "note": "branding live, no uploads yet"
+      "posts": {
+        "value": 2,
+        "read_time": "2026-12-12T20:40:17+03:00"
+      },
+      "followers": {
+        "value": 1,
+        "read_time": "2026-12-12T20:40:17+03:00"
+      }
+    },
+    "tiktok": {
+      "platform": "tiktok",
+      "read_at": "2026-12-12T20:40:17+03:00",
+      "read_label": "تحقّق من المنشور العام، لا من الإحصائيات الخاصة",
+      "last_post": {
+        "title": "ميزة رصد المكالمات المزيّفة على أندرويد",
+        "at": "2026-12-12T20:05:10+03:00",
+        "url": "https://www.tiktok.com/@ai.with.hasan7/video/7718464596415122708"
+      }
     }
   }
 }
