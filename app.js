@@ -451,6 +451,36 @@ function drawWhiteboard(t) {
   wb.tex.needsUpdate = true;
 }
 
+/* ---------- GHOST CO: manual snapshot, painted on its own whiteboard ---------- */
+function drawGhostBoard(cv, data) {
+  const c = cv.ctx;
+  const unavailable = 'غير متوفر';
+  const n = value => Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString('en-US') : unavailable;
+  const label = (s, x, y, px, color = '#1e293b', align = 'right') => {
+    c.fillStyle = color; c.textAlign = align; c.direction = 'rtl';
+    c.font = `800 ${px}px Tajawal, sans-serif`; c.fillText(s, x, y);
+  };
+  c.fillStyle = '#dfe7f2'; c.fillRect(0, 0, 768, 512);
+  c.fillStyle = '#cdd9e8'; c.fillRect(0, 0, 768, 100);
+  label('حالة شركة غوست', 727, 64, 54);
+  c.direction = 'ltr'; c.textAlign = 'left'; c.fillStyle = '#334155'; c.font = '700 32px Tajawal, sans-serif'; c.fillText('GHOST CO', 38, 61);
+  label('عدد المقاطع', 727, 157, 46);
+  const cols = [['منجز', data?.clips?.done], ['قيد الإنتاج', data?.clips?.in_production], ['لم يبدأ', data?.clips?.not_started]];
+  cols.forEach(([title,value], i) => {
+    const x = 515 - i * 240;
+    c.fillStyle = '#edf2f8'; rr(c, x, 177, 222, 128, 11); c.fill();
+    label(title, x + 111, 225, 42, '#334155', 'center');
+    label(n(value), x + 111, 278, 42, '#1e293b', 'center');
+  });
+  const line = (y) => { c.fillStyle = '#a5b6cb'; c.fillRect(32, y, 704, 2); };
+  let date = 'لم تُحدَّث بعد';
+  if (typeof data?.updated_at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(data.updated_at) && Number.isFinite(Date.parse(data.updated_at))) date = fmtTime(data.updated_at);
+  line(325); label('الأصول الجاهزة', 727, 377, 46); label(n(data?.ready_assets), 40, 377, 46, '#1e293b', 'left');
+  line(396); label('آخر تحديث', 727, 448, 46); label(date, 40, 448, 46, '#1e293b', 'left');
+  label('تحديث يدوي', 727, 490, 29, '#334155');
+  cv.t.needsUpdate = true;
+}
+
 /* ---------- build one office ---------- */
 const wallClock = {};
 function buildOffice(dx, agents, o) {
@@ -489,14 +519,23 @@ function buildOffice(dx, agents, o) {
   const hands = { h: mkHand(.9, .14, '#e8eefb', .02), m: mkHand(1.25, .1, '#7deafc', .03), s: mkHand(1.4, .04, '#fb7185', .04) };
   wallClock[o.sfx] = hands;
   // whiteboard
-  box(root, .3, 7.6, 12.6, '#233047', .2, 8.8, 34, { cast: false });
   if (!o.empty) {
+    box(root, .3, 7.6, 12.6, '#233047', .2, 8.8, 34, { cast: false });
     const cv = canvasTex(512, 288, () => {}); wb.ctx = cv.ctx; wb.tex = cv.t; drawWhiteboard(0);
     const bm = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.75), new THREE.MeshBasicMaterial({ map: cv.t, toneMapped: false }));
     bm.position.set(.37, 8.8, 34); bm.rotation.y = Math.PI / 2; bm.userData.key = '__wb'; root.add(bm); hitMeshes.push(bm);
   } else {
-    const bm = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.75), lit({ color: '#dfe7f2', roughness: .5 }));
-    bm.position.set(.37, 8.8, 34); bm.rotation.y = Math.PI / 2; root.add(bm);
+    const cv = canvasTex(768, 512, () => {});
+    box(root, .3, 9.48, 13.98, '#233047', .21, 8.7, 34, { cast: false });
+    const bm = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 9), new THREE.MeshBasicMaterial({ map: cv.t, toneMapped: false }));
+    bm.position.set(.39, 8.7, 34); bm.rotation.y = Math.PI / 2; root.add(bm);
+    let data = null;
+    const draw = () => drawGhostBoard(cv, data);
+    draw(); redrawOnFonts.push(draw);
+    fetch('ghost-status.json', { cache: 'no-cache' }).then(r => {
+      if (!r.ok) throw new Error('GHOST CO status unavailable');
+      return r.json();
+    }).then(d => { data = d; draw(); }).catch(() => {});
   }
   // furniture
   bookshelf(root, 10, 1.1); bookshelf(root, 22, 1.1);
@@ -572,19 +611,24 @@ function placeCamera(co, az, pol, dist) {
   camera.position.set(controls.target.x + d * Math.sin(p) * Math.sin(a), controls.target.y + d * Math.cos(p), controls.target.z + d * Math.sin(p) * Math.cos(a));
   controls.update();
 }
-let tween = null;
+const HASAN_HINT = 'اسحب للدوران · قرّب بإصبعين · اضغط على أي مكتب لعرض بطاقة الوكيل · وعلى اللوحة لإحصائيات المنصات';
+const GHOST_HINT = 'اسحب للدوران · قرّب بإصبعين · اضغط على أي مكتب لعرض بطاقته · الشاشة تعرض حالة إنتاج شركة غوست';
+let tween = null, hasanView = null;
 function focusCompany(i, instant) {
+  if (!curCo && i) hasanView = [controls.target.clone(), camera.position.clone()];
   curCo = i;
-  const tx = i ? OFFICE_DX : 0;
-  const toT = new THREE.Vector3(tx + 33, 2, 26);
-  const off = camera.position.clone().sub(controls.target);
   const fromT = controls.target.clone(), fromP = camera.position.clone();
-  const toP = toT.clone().add(off);
+  const toT = i ? new THREE.Vector3(OFFICE_DX, 8.5, 34) : (hasanView?.[0] || fromT);
+  const aspect = wrap.clientWidth / Math.max(1, wrap.clientHeight);
+  const gs = Math.max(31, 23 / Math.max(.2, aspect));
+  const toP = i ? toT.clone().add(new THREE.Vector3(gs, gs * .10, gs * .19)) : (hasanView?.[1] || fromP);
   if (instant) { controls.target.copy(toT); camera.position.copy(toP); controls.update(); }
   else tween = { t0: performance.now(), dur: 900, fromT, fromP, toT, toP };
   document.querySelectorAll('#tabs .tab').forEach((b, n) => b.classList.toggle('on', n === i));
   document.getElementById('hud-title').textContent = i ? 'شركة غوست' : 'فريق حسن';
   document.getElementById('feed').style.visibility = i ? 'hidden' : '';
+  document.getElementById('hint').textContent = i ? GHOST_HINT : HASAN_HINT;
+  document.querySelector('.live-pill').style.visibility = i ? 'hidden' : '';
   document.getElementById('active-count').textContent = i ? '0' : String(window.__hasanActive || 0);
   document.getElementById('hud-sub').textContent = i ? 'مكاتب شاغرة · بانتظار وكلاء غوست' : (window.__hasanSub || '');
 }
@@ -598,7 +642,7 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 placeCamera(0);
-document.getElementById('hint').textContent = 'اسحب للدوران · قرّب بإصبعين · اضغط على أي مكتب لعرض بطاقة الوكيل · وعلى اللوحة لإحصائيات المنصات';
+document.getElementById('hint').textContent = HASAN_HINT;
 
 /* ---------- picking ---------- */
 let dragged = false, downAt = null;
