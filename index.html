@@ -1,11 +1,35 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-build="2026-12-13T02:36Z">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* GitHub Pages sends every file with cache-control: max-age=600, and the meta
+   tags above do not override that, so a browser can keep showing the previous
+   build for up to ten minutes after a deploy. Re-request this file with a
+   cache-busting query and reload once if the deployed build id differs.
+   Bump data-build on <html> whenever this file changes. */
+(function () {
+  var build = document.documentElement.getAttribute('data-build');
+  if (!build || !window.fetch) return;
+  fetch('index.html?nc=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (html) {
+      var m = /data-build="([^"]+)"/.exec(html);
+      if (!m || m[1] === build) return;
+      var key = 'office-build-' + m[1];
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+      } catch (e) { return; }
+      location.reload();
+    })
+    .catch(function () {});
+})();
+</script>
 <title>فريق حسن — المكتب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
