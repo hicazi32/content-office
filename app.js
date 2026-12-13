@@ -16,16 +16,6 @@ const AGENTS = {
   manager:    { name: 'المدير العام',    en: 'General manager',  color: '#ffd75e', skin: '#e0a878', hair: '#1c1c22', x: 44,   z: 46, rot: 0,   big: true, hairStyle: 'full' },
 };
 const ROOM = { w: 66, d: 52, h: 15 };
-const OFFICE_DX = 80; // ghost's office sits beside Hasan's
-const GHOST = {};
-for (const [k, a] of Object.entries(AGENTS)) {
-  GHOST['g_' + k] = Object.assign({}, a, {
-    name: a.big ? 'مكتب المدير — شاغر' : 'مكتب شاغر',
-    en: a.big ? 'Manager desk — vacant' : 'Vacant desk',
-    empty: true, dx: OFFICE_DX,
-  });
-}
-const ALLA = Object.assign({}, AGENTS, GHOST);
 
 const FALLBACK_STATUS = {
   updated_at: '2026-12-08T22:30:00+03:00',
@@ -213,14 +203,13 @@ function plaqueTexture(text, sub) {
 const screens = [];
 function makeScreen(a) {
   const r = canvasTex(256, 160, () => {});
-  const sc = { key: a.key, color: a.color, ctx: r.ctx, tex: r.t, active: false, phase: Math.random() * 100, seed: Math.floor(Math.random() * 90) + 7, empty: !!a.empty };
+  const sc = { key: a.key, color: a.color, ctx: r.ctx, tex: r.t, active: false, phase: Math.random() * 100, seed: Math.floor(Math.random() * 90) + 7 };
   screens.push(sc); drawScreen(sc, 0);
   return sc;
 }
 function drawScreen(sc, t) {
   const ctx = sc.ctx, w = 256, h = 160;
-  ctx.fillStyle = sc.empty ? '#0b0d14' : (sc.active ? '#0d1424' : '#141f3d'); ctx.fillRect(0, 0, w, h);
-  if (sc.empty) { sc.tex.needsUpdate = true; return; }
+  ctx.fillStyle = sc.active ? '#0d1424' : '#141f3d'; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = sc.active ? sc.color : '#2b3a66'; ctx.fillRect(0, 0, w, 16);
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(8, 5, 5, 5); ctx.fillRect(17, 5, 5, 5);
   let k = sc.seed;
@@ -291,45 +280,43 @@ function deskUnit(parent, a) {
   }
 
   // person
-  if (!a.empty) {
-    const shirt = shade(a.color, .72), pants = shade(a.color, .38);
-    const body = new THREE.Group(); g.add(body); rig.body = body;
-    box(body, .95, .9, 2.1, pants, -.6, 2.15, 2.0); box(body, .95, .9, 2.1, pants, .6, 2.15, 2.0);
-    box(body, .9, 1.7, .95, pants, -.6, 1.1, 1.05); box(body, .9, 1.7, .95, pants, .6, 1.1, 1.05);
-    box(body, .9, .4, 1.4, '#10141f', -.6, .22, .8); box(body, .9, .4, 1.4, '#10141f', .6, .22, .8);
-    box(body, 2.1, 2.6, 1.3, shirt, 0, 3.4, 3.15);
-    box(body, 2.3, .22, 1.5, shade(a.color, .9), 0, 4.62, 3.15);
-    box(body, .55, .5, .55, shade(a.skin, .92), 0, 4.95, 3.1);
-    const head = new THREE.Group(); head.position.set(0, 5.95, 3.1); body.add(head); rig.head = head;
-    box(head, 1.6, 1.5, 1.5, a.skin, 0, 0, 0);
-    const hs = a.hairStyle;
-    if (hs === 'buzz') box(head, 1.62, .22, 1.52, a.hair, 0, .8, 0);
-    else {
-      box(head, 1.72, .5, 1.62, a.hair, 0, .88, 0);
-      if (hs === 'full') { box(head, .2, 1.0, 1.5, a.hair, -.86, .2, 0); box(head, .2, 1.0, 1.5, a.hair, .86, .2, 0); }
-      if (hs === 'bun') box(head, .7, .6, .6, a.hair, 0, 1.4, .5);
-    }
-    box(head, 1.58, 1.0, .18, a.hair, 0, .25, .78);          // back of head hair (toward chair)
-    box(head, 1.58, .3, .2, a.hair, 0, .6, -.78);             // fringe
-    box(head, .32, .16, .1, '#17110c', -.4, .3, -.8, { cast: false }); box(head, .32, .16, .1, '#17110c', .4, .3, -.8, { cast: false });
-    box(head, .28, .3, .1, '#17110c', -.4, .05, -.8, { cast: false }); box(head, .28, .3, .1, '#17110c', .4, .05, -.8, { cast: false });
-    box(head, .24, .24, .14, shade(a.skin, .82), 0, -.15, -.82, { cast: false });
-    if (a.glasses) { box(head, .56, .42, .06, '#0c1018', -.4, .05, -.86, { cast: false }); box(head, .56, .42, .06, '#0c1018', .4, .05, -.86, { cast: false }); }
-    if (a.headphones) {
-      box(head, 1.7, .2, .5, '#171d2e', 0, .95, 0); box(head, .3, .85, .8, '#171d2e', -.95, .05, 0); box(head, .3, .85, .8, '#171d2e', .95, .05, 0);
-      box(head, .1, .5, .5, a.color, -1.12, .05, 0, { mat: { emissive: a.color, emissiveIntensity: .8 } }); box(head, .1, .5, .5, a.color, 1.12, .05, 0, { mat: { emissive: a.color, emissiveIntensity: .8 } });
-    }
-    for (const sx of [-1, 1]) {
-      const piv = new THREE.Group(); piv.position.set(sx * 1.3, 4.35, 3.05); piv.rotation.x = -.36; body.add(piv);
-      box(piv, .6, .6, 2.6, shirt, 0, 0, -1.3); box(piv, .55, .55, .6, a.skin, 0, 0, -2.75);
-      rig.arms.push(piv);
-    }
+  const shirt = shade(a.color, .72), pants = shade(a.color, .38);
+  const body = new THREE.Group(); g.add(body); rig.body = body;
+  box(body, .95, .9, 2.1, pants, -.6, 2.15, 2.0); box(body, .95, .9, 2.1, pants, .6, 2.15, 2.0);
+  box(body, .9, 1.7, .95, pants, -.6, 1.1, 1.05); box(body, .9, 1.7, .95, pants, .6, 1.1, 1.05);
+  box(body, .9, .4, 1.4, '#10141f', -.6, .22, .8); box(body, .9, .4, 1.4, '#10141f', .6, .22, .8);
+  box(body, 2.1, 2.6, 1.3, shirt, 0, 3.4, 3.15);
+  box(body, 2.3, .22, 1.5, shade(a.color, .9), 0, 4.62, 3.15);
+  box(body, .55, .5, .55, shade(a.skin, .92), 0, 4.95, 3.1);
+  const head = new THREE.Group(); head.position.set(0, 5.95, 3.1); body.add(head); rig.head = head;
+  box(head, 1.6, 1.5, 1.5, a.skin, 0, 0, 0);
+  const hs = a.hairStyle;
+  if (hs === 'buzz') box(head, 1.62, .22, 1.52, a.hair, 0, .8, 0);
+  else {
+    box(head, 1.72, .5, 1.62, a.hair, 0, .88, 0);
+    if (hs === 'full') { box(head, .2, 1.0, 1.5, a.hair, -.86, .2, 0); box(head, .2, 1.0, 1.5, a.hair, .86, .2, 0); }
+    if (hs === 'bun') box(head, .7, .6, .6, a.hair, 0, 1.4, .5);
+  }
+  box(head, 1.58, 1.0, .18, a.hair, 0, .25, .78);          // back of head hair (toward chair)
+  box(head, 1.58, .3, .2, a.hair, 0, .6, -.78);             // fringe
+  box(head, .32, .16, .1, '#17110c', -.4, .3, -.8, { cast: false }); box(head, .32, .16, .1, '#17110c', .4, .3, -.8, { cast: false });
+  box(head, .28, .3, .1, '#17110c', -.4, .05, -.8, { cast: false }); box(head, .28, .3, .1, '#17110c', .4, .05, -.8, { cast: false });
+  box(head, .24, .24, .14, shade(a.skin, .82), 0, -.15, -.82, { cast: false });
+  if (a.glasses) { box(head, .56, .42, .06, '#0c1018', -.4, .05, -.86, { cast: false }); box(head, .56, .42, .06, '#0c1018', .4, .05, -.86, { cast: false }); }
+  if (a.headphones) {
+    box(head, 1.7, .2, .5, '#171d2e', 0, .95, 0); box(head, .3, .85, .8, '#171d2e', -.95, .05, 0); box(head, .3, .85, .8, '#171d2e', .95, .05, 0);
+    box(head, .1, .5, .5, a.color, -1.12, .05, 0, { mat: { emissive: a.color, emissiveIntensity: .8 } }); box(head, .1, .5, .5, a.color, 1.12, .05, 0, { mat: { emissive: a.color, emissiveIntensity: .8 } });
+  }
+  for (const sx of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(sx * 1.3, 4.35, 3.05); piv.rotation.x = -.36; body.add(piv);
+    box(piv, .6, .6, 2.6, shirt, 0, 0, -1.3); box(piv, .55, .55, .6, a.skin, 0, 0, -2.75);
+    rig.arms.push(piv);
   }
 
   // hit area + plate anchor
   const hit = new THREE.Mesh(new THREE.BoxGeometry(W + 1, 7.5, D + 5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
   hit.position.set(0, 3.7, 1.2); hit.userData.key = a.key; hit.visible = false; g.add(hit); hitMeshes.push(hit);
-  rig.anchor = new THREE.Object3D(); rig.anchor.position.set(0, a.empty ? 6.4 : 9.2, 3.0); g.add(rig.anchor);
+  rig.anchor = new THREE.Object3D(); rig.anchor.position.set(0, 9.2, 3.0); g.add(rig.anchor);
   return rig;
 }
 
@@ -451,36 +438,6 @@ function drawWhiteboard(t) {
   wb.tex.needsUpdate = true;
 }
 
-/* ---------- GHOST CO: manual snapshot, painted on its own whiteboard ---------- */
-function drawGhostBoard(cv, data) {
-  const c = cv.ctx;
-  const unavailable = 'غير متوفر';
-  const n = value => Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString('en-US') : unavailable;
-  const label = (s, x, y, px, color = '#1e293b', align = 'right') => {
-    c.fillStyle = color; c.textAlign = align; c.direction = 'rtl';
-    c.font = `800 ${px}px Tajawal, sans-serif`; c.fillText(s, x, y);
-  };
-  c.fillStyle = '#dfe7f2'; c.fillRect(0, 0, 768, 512);
-  c.fillStyle = '#cdd9e8'; c.fillRect(0, 0, 768, 100);
-  label('حالة شركة غوست', 727, 64, 54);
-  c.direction = 'ltr'; c.textAlign = 'left'; c.fillStyle = '#334155'; c.font = '700 32px Tajawal, sans-serif'; c.fillText('GHOST CO', 38, 61);
-  label('عدد المقاطع', 727, 157, 46);
-  const cols = [['منجز', data?.clips?.done], ['قيد الإنتاج', data?.clips?.in_production], ['لم يبدأ', data?.clips?.not_started]];
-  cols.forEach(([title,value], i) => {
-    const x = 515 - i * 240;
-    c.fillStyle = '#edf2f8'; rr(c, x, 177, 222, 128, 11); c.fill();
-    label(title, x + 111, 225, 42, '#334155', 'center');
-    label(n(value), x + 111, 278, 42, '#1e293b', 'center');
-  });
-  const line = (y) => { c.fillStyle = '#a5b6cb'; c.fillRect(32, y, 704, 2); };
-  let date = 'لم تُحدَّث بعد';
-  if (typeof data?.updated_at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(data.updated_at) && Number.isFinite(Date.parse(data.updated_at))) date = fmtTime(data.updated_at);
-  line(325); label('الأصول الجاهزة', 727, 377, 46); label(n(data?.ready_assets), 40, 377, 46, '#1e293b', 'left');
-  line(396); label('آخر تحديث', 727, 448, 46); label(date, 40, 448, 46, '#1e293b', 'left');
-  label('تحديث يدوي', 727, 490, 29, '#334155');
-  cv.t.needsUpdate = true;
-}
-
 /* ---------- build one office ---------- */
 const wallClock = {};
 function buildOffice(dx, agents, o) {
@@ -519,24 +476,10 @@ function buildOffice(dx, agents, o) {
   const hands = { h: mkHand(.9, .14, '#e8eefb', .02), m: mkHand(1.25, .1, '#7deafc', .03), s: mkHand(1.4, .04, '#fb7185', .04) };
   wallClock[o.sfx] = hands;
   // whiteboard
-  if (!o.empty) {
-    box(root, .3, 7.6, 12.6, '#233047', .2, 8.8, 34, { cast: false });
-    const cv = canvasTex(512, 288, () => {}); wb.ctx = cv.ctx; wb.tex = cv.t; drawWhiteboard(0);
-    const bm = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.75), new THREE.MeshBasicMaterial({ map: cv.t, toneMapped: false }));
-    bm.position.set(.37, 8.8, 34); bm.rotation.y = Math.PI / 2; bm.userData.key = '__wb'; root.add(bm); hitMeshes.push(bm);
-  } else {
-    const cv = canvasTex(768, 512, () => {});
-    box(root, .3, 9.48, 13.98, '#233047', .21, 8.7, 34, { cast: false });
-    const bm = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 9), new THREE.MeshBasicMaterial({ map: cv.t, toneMapped: false }));
-    bm.position.set(.39, 8.7, 34); bm.rotation.y = Math.PI / 2; root.add(bm);
-    let data = null;
-    const draw = () => drawGhostBoard(cv, data);
-    draw(); redrawOnFonts.push(draw);
-    fetch('ghost-status.json', { cache: 'no-cache' }).then(r => {
-      if (!r.ok) throw new Error('GHOST CO status unavailable');
-      return r.json();
-    }).then(d => { data = d; draw(); }).catch(() => {});
-  }
+  box(root, .3, 7.6, 12.6, '#233047', .2, 8.8, 34, { cast: false });
+  const cv = canvasTex(512, 288, () => {}); wb.ctx = cv.ctx; wb.tex = cv.t; drawWhiteboard(0);
+  const bm = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.75), new THREE.MeshBasicMaterial({ map: cv.t, toneMapped: false }));
+  bm.position.set(.37, 8.8, 34); bm.rotation.y = Math.PI / 2; bm.userData.key = '__wb'; root.add(bm); hitMeshes.push(bm);
   // furniture
   bookshelf(root, 10, 1.1); bookshelf(root, 22, 1.1);
   plant(root, 3.2, 3.2, 1.1); plant(root, 64.2, 7.8, 1.1); plant(root, 59, 50, 1.2);
@@ -556,15 +499,12 @@ function buildOffice(dx, agents, o) {
   return root;
 }
 
-/* ---------- build both companies ---------- */
-const officeA = buildOffice(0, AGENTS, { sign: 'فريق حسن', sub: 'HASAN TEAM HQ', sfx: '', empty: false });
-const officeB = buildOffice(OFFICE_DX, Object.fromEntries(Object.entries(GHOST).map(([k, a]) => [k, a])), { sign: 'شركة غوست', sub: 'GHOST CO', sfx: '_g', empty: true });
-// the ghost desks use plain keys inside buildOffice; map rigs so keys stay unique
-// (rigs already keyed by agent key passed in: g_* for ghost)
+/* ---------- build the office ---------- */
+const officeA = buildOffice(0, AGENTS, { sign: 'فريق حسن', sub: 'HASAN TEAM HQ', sfx: '' });
 
 /* ---------- plates (HTML labels projected from 3D) ---------- */
-platesLayer.innerHTML = Object.entries(ALLA).map(([key, a]) =>
-  `<div class="hplate${a.empty ? ' vacant' : ''}" data-key="${key}" style="--ac:${a.color}">
+platesLayer.innerHTML = Object.entries(AGENTS).map(([key, a]) =>
+  `<div class="hplate" data-key="${key}" style="--ac:${a.color}">
     <span class="hplate-led"></span><span class="hplate-name">${a.name}</span></div>`).join('');
 const plateEls = {};
 platesLayer.querySelectorAll('.hplate').forEach(el => {
@@ -598,41 +538,18 @@ controls.maxPolarAngle = Math.PI * .47; controls.minPolarAngle = .15;
 controls.rotateSpeed = .7; controls.zoomSpeed = .9; controls.panSpeed = .8;
 controls.screenSpacePanning = false;
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-let curCo = 0;
 function fitDistance() {
   const asp = Math.max(.3, wrap.clientWidth / Math.max(1, wrap.clientHeight));
   return asp < 1 ? Math.min(150, 62 / asp) : 74;
 }
-function placeCamera(co, az, pol, dist) {
-  const tx = co ? OFFICE_DX : 0;
-  controls.target.set(tx + 33, 2, 26);
+function placeCamera(az, pol, dist) {
+  controls.target.set(33, 2, 26);
   const d = dist || fitDistance();
   const a = az ?? .78, p = pol ?? 1.0;   // azimuth from +z toward +x
   camera.position.set(controls.target.x + d * Math.sin(p) * Math.sin(a), controls.target.y + d * Math.cos(p), controls.target.z + d * Math.sin(p) * Math.cos(a));
   controls.update();
 }
 const HASAN_HINT = 'اسحب للدوران · قرّب بإصبعين · اضغط على أي مكتب لعرض بطاقة الوكيل · وعلى اللوحة لإحصائيات المنصات';
-const GHOST_HINT = 'اسحب للدوران · قرّب بإصبعين · اضغط على أي مكتب لعرض بطاقته · الشاشة تعرض حالة إنتاج شركة غوست';
-let tween = null, hasanView = null;
-function focusCompany(i, instant) {
-  if (!curCo && i) hasanView = [controls.target.clone(), camera.position.clone()];
-  curCo = i;
-  const fromT = controls.target.clone(), fromP = camera.position.clone();
-  const toT = i ? new THREE.Vector3(OFFICE_DX, 8.5, 34) : (hasanView?.[0] || fromT);
-  const aspect = wrap.clientWidth / Math.max(1, wrap.clientHeight);
-  const gs = Math.max(31, 23 / Math.max(.2, aspect));
-  const toP = i ? toT.clone().add(new THREE.Vector3(gs, gs * .10, gs * .19)) : (hasanView?.[1] || fromP);
-  if (instant) { controls.target.copy(toT); camera.position.copy(toP); controls.update(); }
-  else tween = { t0: performance.now(), dur: 900, fromT, fromP, toT, toP };
-  document.querySelectorAll('#tabs .tab').forEach((b, n) => b.classList.toggle('on', n === i));
-  document.getElementById('hud-title').textContent = i ? 'شركة غوست' : 'فريق حسن';
-  document.getElementById('feed').style.visibility = i ? 'hidden' : '';
-  document.getElementById('hint').textContent = i ? GHOST_HINT : HASAN_HINT;
-  document.querySelector('.live-pill').style.visibility = i ? 'hidden' : '';
-  document.getElementById('active-count').textContent = i ? '0' : String(window.__hasanActive || 0);
-  document.getElementById('hud-sub').textContent = i ? 'مكاتب شاغرة · بانتظار وكلاء غوست' : (window.__hasanSub || '');
-}
-document.querySelectorAll('#tabs .tab').forEach((b, n) => b.addEventListener('click', () => focusCompany(n)));
 let wrapRect = null, platesDirty = true;
 function resize() {
   const w = wrap.clientWidth, h = wrap.clientHeight;
@@ -641,7 +558,7 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 resize();
-placeCamera(0);
+placeCamera();
 document.getElementById('hint').textContent = HASAN_HINT;
 
 /* ---------- picking ---------- */
@@ -742,7 +659,7 @@ function applyStatus(data) {
     const plate = plateEls[key]; if (plate) { plate.classList.toggle('active', on); plate.classList.toggle('stale', isStaleActive(st)); }
   }
   window.__hasanActive = active;
-  if (!curCo) document.getElementById('active-count').textContent = String(active);
+  document.getElementById('active-count').textContent = String(active);
   const now = Date.now();
   const seen = (iso) => {
     const ms = typeof iso === 'string' ? Date.parse(iso) : NaN;
@@ -766,7 +683,7 @@ function applyStatus(data) {
   const deskState = deskTimes.some(at => now - at > FRESH_MS) ? 'المكاتب: غير مؤكدة' : '';
   const platformState = !Number.isFinite(publishedAt) ? 'بيانات المنصات غير متوفرة' : '';
   window.__hasanSub = [latest, deskState, platformState].filter(Boolean).join(' · ');
-  if (!curCo) document.getElementById('hud-sub').textContent = window.__hasanSub;
+  document.getElementById('hud-sub').textContent = window.__hasanSub;
   const lines = Object.entries(AGENTS).map(([key, a]) => {
     const st = effAgent(key, data);
     return `<div class="feed-line" style="--fc:${a.color}"><span class="f-led"></span><span class="f-name">${a.name}</span><span class="f-out">${st.last_output || (key === 'publishing' ? NA : '—')}</span></div>`;
@@ -808,18 +725,17 @@ const sheet = document.getElementById('sheet'), overlay = document.getElementByI
 let curSheetKey = null;
 function openSheet(key) {
   curSheetKey = key;
-  const a = ALLA[key];
-  const st = Object.assign({}, a.empty ? { state: 'idle' } : effAgent(key.replace(/^g_/, ''), STATUS));
+  const a = AGENTS[key];
+  const st = Object.assign({}, effAgent(key, STATUS));
   const on = isLive(st), stale = isStaleActive(st);
-  if (a.empty) { st.task = 'بانتظار تثبيت وكيل غوست'; st.last_output = '—'; st.updated_at = null; }
   document.getElementById('sheet-role').textContent = a.name;
   document.getElementById('sheet-role').style.color = a.color;
   document.getElementById('sheet-key').textContent = a.en;
   const pill = document.getElementById('sheet-state');
-  pill.textContent = a.empty ? '○ شاغر' : (on ? '● يعمل الآن' : (st.nolive ? '◌ ' + NA : (stale ? '◌ بيانات قديمة' : '○ خامل')));
+  pill.textContent = on ? '● يعمل الآن' : (st.nolive ? '◌ ' + NA : (stale ? '◌ بيانات قديمة' : '○ خامل'));
   pill.className = 'state-pill ' + (on ? 'on' : (stale ? 'stale' : 'off'));
   // privacy: the public page shows only the state of the work, never the task text
-  document.getElementById('sheet-task').textContent = a.empty ? st.task : (st.nolive ? NA : (on ? 'شغّال' : (st.state === 'done' ? 'خلص' : 'واقف')));
+  document.getElementById('sheet-task').textContent = st.nolive ? NA : (on ? 'شغّال' : (st.state === 'done' ? 'خلص' : 'واقف'));
   document.getElementById('sheet-output').textContent = st.last_output || (key === 'publishing' ? NA : '—');
   document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) + ' · ' + ageText(ageOf(st)) + (stale ? ' (الحالة المسجلة: نشط، لم تُحدَّث)' : '') : (key === 'publishing' ? NA : '—');
   const sch = st.scheduled;
@@ -905,15 +821,7 @@ let lastScreen = 0;
 function frame() {
   requestAnimationFrame(frame);
   const t = clock.getElapsedTime(), dt = Math.min(.05, clock.getDelta());
-  if (tween) {
-    const k = Math.min(1, (performance.now() - tween.t0) / tween.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    controls.target.lerpVectors(tween.fromT, tween.toT, e); camera.position.lerpVectors(tween.fromP, tween.toP, e);
-    if (k >= 1) tween = null;
-  }
-  const moved = controls.update() || !!tween || platesDirty;
-  // only the office being looked at is drawn (both while the camera flies between them)
-  const showA = !!tween || curCo === 0, showB = !!tween || curCo === 1;
-  if (officeA.visible !== showA || officeB.visible !== showB) { officeA.visible = showA; officeB.visible = showB; renderer.shadowMap.needsUpdate = true; platesDirty = true; }
+  const moved = controls.update() || platesDirty;
   for (const rig of Object.values(rigs)) {
     const on = rig.active;
     if (rig.glow) rig.glow.material.opacity += ((on ? .16 : 0) - rig.glow.material.opacity) * .08;
@@ -928,7 +836,7 @@ function frame() {
     for (const sc of screens) if (sc.active || !sc.drawn) { drawScreen(sc, t + sc.phase); sc.drawn = true; }
     if (wb.ctx) drawWhiteboard(t);
   }
-  tickHands('', new Date()); tickHands('_g', new Date());
+  tickHands('', new Date());
   if (firstFrames-- > 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   if (moved) { layoutPlates(); platesDirty = false; }
@@ -950,8 +858,7 @@ frame();
 (function hooks() {
   const h = location.hash;
   const m = /#cam=([-\d.]+),([-\d.]+),([-\d.]+)(?:,(\d))?/.exec(h);
-  if (h.includes('co=ghost')) focusCompany(1, true);
-  if (m) { if (m[4] === '1') { curCo = 1; } placeCamera(m[4] === '1' ? 1 : 0, +m[1], +m[2], +m[3]); }
-  if (h.startsWith('#open=')) { const k = decodeURIComponent(h.slice(6)); if (k === 'platforms') openPlatforms(); else if (ALLA[k]) openSheet(k); }
-  window.__office = { renderer, Q, camera, controls, focusCompany, placeCamera, rigs };
+  if (m) placeCamera(+m[1], +m[2], +m[3]);
+  if (h.startsWith('#open=')) { const k = decodeURIComponent(h.slice(6)); if (k === 'platforms') openPlatforms(); else if (AGENTS[k]) openSheet(k); }
+  window.__office = { renderer, Q, camera, controls, placeCamera, rigs };
 })();
