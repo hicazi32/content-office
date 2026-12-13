@@ -743,9 +743,29 @@ function applyStatus(data) {
   }
   window.__hasanActive = active;
   if (!curCo) document.getElementById('active-count').textContent = String(active);
-  const upd = data.updated_at ? fmtTime(data.updated_at) : '—';
-  const stale = data.updated_at && (Date.now() - new Date(data.updated_at).getTime()) > 3 * 3600e3;
-  window.__hasanSub = stale ? `آخر تحديث: ${upd} (قديمة)` : `آخر تحديث: ${upd}`;
+  const now = Date.now();
+  const seen = (iso) => {
+    const ms = typeof iso === 'string' ? Date.parse(iso) : NaN;
+    return Number.isFinite(ms) && ms <= now ? ms : -Infinity;
+  };
+  const deskTimes = Object.keys(AGENTS).filter(key => key !== 'publishing')
+    .map(key => seen(data.agents?.[key]?.updated_at));
+  const desksAt = Math.max(...deskTimes);
+  const publishedAt = LIVE.state === 'ok' ? Math.max(
+    ...Object.values(LIVE.by).map(p => seen(p.read_at)),
+    seen(effAgent('publishing', data).updated_at)
+  ) : -Infinity;
+  const newest = Math.max(desksAt, publishedAt);
+  const scope = desksAt > publishedAt ? 'المكاتب' : 'النشر والمنصات';
+  const formatHeaderTime = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+    timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+  });
+  const latest = Number.isFinite(newest)
+    ? `آخر سجل ${scope}: ${formatHeaderTime.format(newest)}`
+    : 'لا يوجد سجل مؤكّد';
+  const deskState = deskTimes.some(at => now - at > FRESH_MS) ? 'المكاتب: غير مؤكدة' : '';
+  const platformState = !Number.isFinite(publishedAt) ? 'بيانات المنصات غير متوفرة' : '';
+  window.__hasanSub = [latest, deskState, platformState].filter(Boolean).join(' · ');
   if (!curCo) document.getElementById('hud-sub').textContent = window.__hasanSub;
   const lines = Object.entries(AGENTS).map(([key, a]) => {
     const st = effAgent(key, data);
