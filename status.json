@@ -8,17 +8,17 @@
   },
   "analysis": {
    "state": "idle",
-   "last_output": "Understood on all five. Nothing goes to Hasan from me.",
+   "last_output": "Nothing goes to Hasan from me.",
    "updated_at": "2026-12-15T22:32:01+03:00"
   },
   "creative": {
    "state": "idle",
-   "last_output": "سكربت جاهز للقراءة. 58 كلمة، 21–23 ثانية.",
+   "last_output": "سكربت جاهز للقراءة.",
    "updated_at": "2026-12-15T09:56:25+03:00"
   },
   "account": {
    "state": "idle",
-   "last_output": "First line, because it decides how fast this moves: I cannot wake production or quality. A task agent can only",
+   "last_output": "A task agent can only message its parent, and the platform rejects every other recipient.",
    "updated_at": "2026-12-15T09:24:49+03:00"
   },
   "montage": {
@@ -37,8 +37,8 @@
    "updated_at": "2026-12-15T10:50:05+03:00"
   },
   "publishing": {
-   "state": "idle",
-   "last_output": "تشخيص ريل المسا — فحصت أربع جهات، وهيدا اللي طلع:",
+   "state": "active",
+   "last_output": "الريل عام: على صفحة الريل نفسها الوسم «تمت المشاركة مع العامة».",
    "updated_at": "2026-12-15T22:35:44+03:00"
   }
  }
