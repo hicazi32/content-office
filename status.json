@@ -1,40 +1,40 @@
 {
- "updated_at": "2026-12-15T22:35:44+03:00",
+ "updated_at": "2026-12-15T23:41:51+03:00",
  "agents": {
   "trends": {
-   "state": "idle",
-   "last_output": "تقرير الترندات اليومي — الثلاثاء 15 كانون الأول 2026 (تاريخ البحث: 2026-12-15، 9:47 صباحًا)",
-   "updated_at": "2026-12-15T09:47:30+03:00"
+   "state": "active",
+   "last_output": "تعليم صيغة سطر النتيجة محفوظ ومطبّق من التقرير الجاي.",
+   "updated_at": "2026-12-15T23:41:45+03:00"
   },
   "analysis": {
-   "state": "idle",
-   "last_output": "Nothing goes to Hasan from me.",
-   "updated_at": "2026-12-15T22:32:01+03:00"
+   "state": "active",
+   "last_output": "صيغة سطر النتيجة مسجّلة ومطبَّقة على تقاريري من الآن.",
+   "updated_at": "2026-12-15T23:41:49+03:00"
   },
   "creative": {
-   "state": "idle",
-   "last_output": "سكربت جاهز للقراءة.",
-   "updated_at": "2026-12-15T09:56:25+03:00"
+   "state": "active",
+   "last_output": "صيغة التقرير الجديدة مثبّتة من اليوم.",
+   "updated_at": "2026-12-15T23:41:47+03:00"
   },
   "account": {
-   "state": "idle",
-   "last_output": "A task agent can only message its parent, and the platform rejects every other recipient.",
-   "updated_at": "2026-12-15T09:24:49+03:00"
+   "state": "active",
+   "last_output": "تعليم سطر النتيجة وصل وطبّقته على تقاريري.",
+   "updated_at": "2026-12-15T23:41:47+03:00"
   },
   "montage": {
-   "state": "idle",
+   "state": "active",
    "last_output": "clip2 v4 جاهز: نفس الفيديو بالحرف، الناراسيون الجديدة، والستريم ما تغيّر.",
    "updated_at": "2026-12-15T11:06:36+03:00"
   },
   "quality": {
-   "state": "idle",
-   "last_output": "clip2 v4 — الفحص النهائي",
-   "updated_at": "2026-12-15T11:10:27+03:00"
+   "state": "active",
+   "last_output": "صيغة سطر النتيجة مسجلة وبتطبق على كل تقرير جاي.",
+   "updated_at": "2026-12-15T23:41:51+03:00"
   },
   "direction": {
-   "state": "idle",
-   "last_output": "النجمة انضافت للقالب، وكل شي متزامن.",
-   "updated_at": "2026-12-15T10:50:05+03:00"
+   "state": "active",
+   "last_output": "تعليم صيغة سطر النتيجة مسجّل وطبّقته من هلق.",
+   "updated_at": "2026-12-15T23:41:44+03:00"
   },
   "publishing": {
    "state": "active",
