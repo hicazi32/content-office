@@ -1,4 +1,109 @@
 {
+ "read_at": "2026-12-12T20:40:17+03:00",
+ "agent": {
+  "status": "done",
+  "last_activity_at": "2026-12-15T22:35:45+03:00"
+ },
+ "platforms": {
+  "facebook": {
+   "platform": "facebook",
+   "read_at": "2026-12-09T19:17:00+03:00",
+   "read_label": "post-publish snapshot (not a 24h/7d read)",
+   "posts": {
+    "value": 14,
+    "read_time": "2026-12-09T19:12:00+03:00"
+   },
+   "reels": {
+    "value": 6,
+    "read_time": "2026-12-09T19:12:00+03:00"
+   },
+   "static_and_text_posts": {
+    "value": 8,
+    "read_time": "2026-12-09T19:12:00+03:00"
+   },
+   "last_post": {
+    "title": "سؤال اليوم (text post)",
+    "at": "2026-12-09T13:00:00+03:00",
+    "last_reel_at": "2026-12-09T07:18:00+03:00"
+   },
+   "scheduled": {
+    "count": 15,
+    "next_at": "2026-12-09T20:00:00+03:00",
+    "read_time": "2026-12-09T19:12:00+03:00"
+   },
+   "views": {
+    "value": 1081,
+    "read_time": "2026-12-09T19:16:00+03:00",
+    "note": "sum of per-post views, last 90 days"
+   },
+   "interactions": {
+    "value": 9,
+    "read_time": "2026-12-09T19:16:00+03:00",
+    "note": "sum of per-post net interactions"
+   },
+   "followers": {
+    "value": 9,
+    "read_time": "2026-12-09T19:17:00+03:00"
+   }
+  },
+  "instagram": {
+   "platform": "instagram",
+   "read_at": "2026-12-09T19:13:00+03:00",
+   "read_label": "post-publish snapshot (not a 24h/7d read)",
+   "posts": {
+    "value": 4,
+    "read_time": "2026-12-09T19:13:00+03:00"
+   },
+   "reels": {
+    "value": 4,
+    "read_time": "2026-12-09T19:13:00+03:00"
+   },
+   "static_and_text_posts": {
+    "value": 0,
+    "read_time": "2026-12-09T19:13:00+03:00"
+   },
+   "last_post": {
+    "title": "reel DgtVuykyt8_ / Dgt8UluS53H",
+    "at": "2026-12-09T09:32:44+03:00"
+   },
+   "scheduled": null,
+   "views": null,
+   "interactions": null,
+   "followers": {
+    "value": 7,
+    "read_time": "2026-12-09T19:13:00+03:00"
+   }
+  },
+  "youtube": {
+   "platform": "youtube",
+   "read_at": "2026-12-12T20:40:17+03:00",
+   "read_label": "تحقّق من المنشور العام، لا من الإحصائيات الخاصة",
+   "last_post": {
+    "title": "ميزة بأندرويد ما بتسمع الصوت، بتفحص الجهاز",
+    "at": "2026-12-12T20:08:18+03:00",
+    "url": "https://youtube.com/shorts/oNehTeR3fjo?feature=share"
+   },
+   "posts": {
+    "value": 2,
+    "read_time": "2026-12-12T20:40:17+03:00"
+   },
+   "followers": {
+    "value": 1,
+    "read_time": "2026-12-12T20:40:17+03:00"
+   }
+  },
+  "tiktok": {
+   "platform": "tiktok",
+   "read_at": "2026-12-12T20:40:17+03:00",
+   "read_label": "تحقّق من المنشور العام، لا من الإحصائيات الخاصة",
+   "last_post": {
+    "title": "ميزة رصد المكالمات المزيّفة على أندرويد",
+    "at": "2026-12-12T20:05:10+03:00",
+    "url": "https://www.tiktok.com/@ai.with.hasan7/video/7718464596415122708"
+   }
+  }
+ }
+}{
   "read_at": "2026-12-12T20:40:17+03:00",
   "agent": {
     "status": "done",
