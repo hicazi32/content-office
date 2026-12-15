@@ -37,7 +37,7 @@
    "updated_at": "2026-12-15T23:41:44+03:00"
   },
   "publishing": {
-   "state": "active",
+   "state": "idle",
    "last_output": "تأكيد الجدولة: شقّة 10:00 مضبوطة على REA-style-v4fix2-clean-nopalm-block1-67f01c8f.mp4، وولا ملف تاني.",
    "updated_at": "2026-12-16T01:27:40+03:00"
   }
