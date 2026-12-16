@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T01:27:40+03:00",
+ "updated_at": "2026-12-16T03:24:10+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -13,8 +13,8 @@
   },
   "creative": {
    "state": "idle",
-   "last_output": "البدائل اللي رح أمشي عليها: throughput = سرعة الإخراج، token = وحدة نص، preview = نسخة تجريبية، hex = كود اللون…",
-   "updated_at": "2026-12-16T00:11:20+03:00"
+   "last_output": "بدك تشيل شي من الصورة وما تخلّي أثر؟",
+   "updated_at": "2026-12-16T03:12:33+03:00"
   },
   "account": {
    "state": "idle",
@@ -22,14 +22,14 @@
    "updated_at": "2026-12-15T23:41:47+03:00"
   },
   "montage": {
-   "state": "idle",
-   "last_output": "القائمة النهائية جاهزة — قبل 07:30 بسبع ساعات.",
-   "updated_at": "2026-12-16T00:28:09+03:00"
+   "state": "active",
+   "last_output": "ورقة الشخصية جاهزة — صورة واحدة: charactersheetv4.png",
+   "updated_at": "2026-12-16T03:24:10+03:00"
   },
   "quality": {
-   "state": "idle",
-   "last_output": "الرسمة: أعمدة من الصفر، بكسل/نقطة 7.37 / 7.32 / 7.36 / 7.35 (فرق 0.7%).",
-   "updated_at": "2026-12-16T00:27:33+03:00"
+   "state": "active",
+   "last_output": "الورقة القديمة (14 وضعية، ترقيم متصل 1-14): مرفوضة.",
+   "updated_at": "2026-12-16T03:18:59+03:00"
   },
   "direction": {
    "state": "idle",
@@ -37,9 +37,9 @@
    "updated_at": "2026-12-15T23:41:44+03:00"
   },
   "publishing": {
-   "state": "idle",
-   "last_output": "تأكيد الجدولة: شقّة 10:00 مضبوطة على REA-style-v4fix2-clean-nopalm-block1-67f01c8f.mp4، وولا ملف تاني.",
-   "updated_at": "2026-12-16T01:27:40+03:00"
+   "state": "active",
+   "last_output": "الطلب على خانة كلمة المرور بس — للـ Google hasanhicazi32 (YouTube Studio) على google.com.",
+   "updated_at": "2026-12-16T03:22:49+03:00"
   }
  }
 }
