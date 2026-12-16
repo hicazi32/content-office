@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-17T00:22:00+03:00",
+ "updated_at": "2026-12-17T01:47:09+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -22,9 +22,9 @@
    "updated_at": "2026-12-15T23:41:47+03:00"
   },
   "montage": {
-   "state": "idle",
-   "last_output": "thinking: أخدت (أ) — بلا تحريك فم، هزّة راس بس.",
-   "updated_at": "2026-12-17T00:22:00+03:00"
+   "state": "active",
+   "last_output": "ما بلّشت ولا رندر جديد، وما رح أبلّش.",
+   "updated_at": "2026-12-17T01:47:09+03:00"
   },
   "quality": {
    "state": "idle",
