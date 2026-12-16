@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T07:48:04+03:00",
+ "updated_at": "2026-12-16T07:58:45+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -23,11 +23,11 @@
   },
   "montage": {
    "state": "active",
-   "last_output": "عيّنة v5 — نفّذت الخمسة، وفي بند واحد لسا ناقص عن العتبة.",
-   "updated_at": "2026-12-16T07:45:59+03:00"
+   "last_output": "الملف الكامل جاهز ومفحوص.",
+   "updated_at": "2026-12-16T07:58:45+03:00"
   },
   "quality": {
-   "state": "active",
+   "state": "idle",
    "last_output": "فحص v5 (astramouthsamplev5، 8.00 ثانية، 240 فريم، مقطعين 0–3.17 و3.17–8.00).",
    "updated_at": "2026-12-16T07:48:04+03:00"
   },
@@ -37,7 +37,7 @@
    "updated_at": "2026-12-15T23:41:44+03:00"
   },
   "publishing": {
-   "state": "idle",
+   "state": "active",
    "last_output": "«ما في وصول من جلسة المتصفح — تسجيل دخول مطلوب»",
    "updated_at": "2026-12-16T07:28:21+03:00"
   }
