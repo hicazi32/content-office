@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T06:57:37+03:00",
+ "updated_at": "2026-12-16T07:30:45+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -23,13 +23,13 @@
   },
   "montage": {
    "state": "active",
-   "last_output": "deepmind.google/models/model-cards/gemini-4-neon — «Gemini 4 Neon - Model Card — Google DeepMind»، منشور ١٨ تشرين…",
-   "updated_at": "2026-12-16T06:57:37+03:00"
+   "last_output": "العيّنة: /downloads/astrasample8s.mp4 — ٨.٠٠٠ ثانية، ٢٤٠ فريم، جملتين (١ و٢) وقطع واحد عند 3.16، بالصوت الجديد والفم…",
+   "updated_at": "2026-12-16T07:30:45+03:00"
   },
   "quality": {
-   "state": "idle",
-   "last_output": "فحصت v6 (lessonremoveelementv6-4e1ac22d.mp4، 53.133 ثانية، 1080×1920، 30fps، 1594 فريم).",
-   "updated_at": "2026-12-16T06:08:48+03:00"
+   "state": "active",
+   "last_output": "وقت نهاية أنيميشن الكارت ناقص وقت رجوع الكلام = +0.43 و+0.44 و+0.45 و+0.47 و+0.47 و+0.47 و+0.54 و+0.70 و+1.46 و+1.55…",
+   "updated_at": "2026-12-16T07:28:01+03:00"
   },
   "direction": {
    "state": "idle",
@@ -38,8 +38,8 @@
   },
   "publishing": {
    "state": "active",
-   "last_output": "وصلني النص المعتمد ومحفوظ حرفياً بالـwake تبع الـ07:00 (نسخة TikTok/Facebook الكاملة، ونسخة X، ونسخة Threads).",
-   "updated_at": "2026-12-16T06:40:15+03:00"
+   "last_output": "«ما في وصول من جلسة المتصفح — تسجيل دخول مطلوب»",
+   "updated_at": "2026-12-16T07:28:21+03:00"
   }
  }
 }
