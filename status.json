@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T03:24:10+03:00",
+ "updated_at": "2026-12-16T03:46:03+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -23,11 +23,11 @@
   },
   "montage": {
    "state": "active",
-   "last_output": "ورقة الشخصية جاهزة — صورة واحدة: charactersheetv4.png",
-   "updated_at": "2026-12-16T03:24:10+03:00"
+   "last_output": "صف أشكال الفم أعيد من الصفر، والعيون والحواجب صارت مطابقة حرفياً للأساس المحايد (charface06neutral).",
+   "updated_at": "2026-12-16T03:46:03+03:00"
   },
   "quality": {
-   "state": "active",
+   "state": "idle",
    "last_output": "الورقة القديمة (14 وضعية، ترقيم متصل 1-14): مرفوضة.",
    "updated_at": "2026-12-16T03:18:59+03:00"
   },
