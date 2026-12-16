@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T06:45:57+03:00",
+ "updated_at": "2026-12-16T06:57:37+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -23,8 +23,8 @@
   },
   "montage": {
    "state": "active",
-   "last_output": "الفيديو جاهز: /downloads/lessonastragpt63.mp4 (٦.٧ ميغا، مرفق مع الإيفيدنس).",
-   "updated_at": "2026-12-16T06:45:57+03:00"
+   "last_output": "deepmind.google/models/model-cards/gemini-4-neon — «Gemini 4 Neon - Model Card — Google DeepMind»، منشور ١٨ تشرين…",
+   "updated_at": "2026-12-16T06:57:37+03:00"
   },
   "quality": {
    "state": "idle",
