@@ -642,7 +642,7 @@ function effAgent(key, data) {
   return Object.assign(st, {
     state: ag ? String(ag.status || 'unknown') : 'unknown',
     updated_at: ag ? ag.last_activity_at : null,
-    last_output: lp ? lp.lp.title || null : null,
+    last_output: (data.agents && data.agents.publishing && data.agents.publishing.last_output) || (lp ? lp.lp.title || null : null),
     last_published: lp ? `${lp.lp.title || ''} · ${pname} · ${fmtTime(lp.lp.at)}` : null,
     nolive: !ag,
   });
