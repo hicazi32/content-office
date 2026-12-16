@@ -680,7 +680,7 @@ function applyStatus(data) {
   const latest = Number.isFinite(newest)
     ? `آخر سجل ${scope}: ${formatHeaderTime.format(newest)}`
     : 'لا يوجد سجل مؤكّد';
-  const anyActive = Object.keys(AGENTS).some(k => effAgent(k, data).state === 'active'); const staleActive = Object.keys(AGENTS).some(k => isStaleActive(effAgent(k, data))); const deskState = !anyActive ? 'فاضي — ما في شغل هلأ' : (staleActive ? 'المكاتب: غير مؤكدة' : '');
+  const deskKeys = Object.keys(AGENTS).filter(k => k !== 'publishing'); const anyActive = deskKeys.some(k => effAgent(k, data).state === 'active'); const staleActive = deskKeys.some(k => isStaleActive(effAgent(k, data))); const deskState = !anyActive ? 'فاضي — ما في شغل هلأ' : (staleActive ? 'المكاتب: غير مؤكدة' : '');
   const platformState = !Number.isFinite(publishedAt) ? 'بيانات المنصات غير متوفرة' : '';
   window.__hasanSub = [latest, deskState, platformState].filter(Boolean).join(' · ');
   document.getElementById('hud-sub').textContent = window.__hasanSub;
