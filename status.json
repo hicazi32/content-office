@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T21:00:33+03:00",
+ "updated_at": "2026-12-16T22:33:57+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -23,13 +23,13 @@
   },
   "montage": {
    "state": "active",
-   "last_output": "نفس الفيديو بعد الإصلاحات الأربعة.",
-   "updated_at": "2026-12-16T20:59:08+03:00"
+   "last_output": "v3B معاد على الـWAV الجديد (speech-20261216-192749).",
+   "updated_at": "2026-12-16T22:33:57+03:00"
   },
   "quality": {
-   "state": "active",
-   "last_output": "ما في مرفق برسالتك، و/downloads ما فيه أي v3 — آخر mp4 عندي kling45v2 من ٢٠:٠١.",
-   "updated_at": "2026-12-16T21:00:33+03:00"
+   "state": "idle",
+   "last_output": "الحكم النهائي: فيديو ٣ نسخة B ‏c72cd888 راسب.",
+   "updated_at": "2026-12-16T22:26:50+03:00"
   },
   "direction": {
    "state": "idle",
@@ -37,7 +37,7 @@
    "updated_at": "2026-12-15T23:41:44+03:00"
   },
   "publishing": {
-   "state": "active",
+   "state": "idle",
    "last_output": "حرّرت جلستي الساعة 20:19:12، بعد ما بعتلك الفريمات مباشرة، وما استعملت البراوزر بعدها (الماستر نزّلته بـ yt-dlp مش…",
    "updated_at": "2026-12-16T20:55:07+03:00"
   }
