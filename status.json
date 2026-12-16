@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T05:52:21+03:00",
+ "updated_at": "2026-12-16T06:45:57+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -23,13 +23,13 @@
   },
   "montage": {
    "state": "active",
-   "last_output": "v4 جاهز: نفس v3 بالخلفية والكروت والكابشن والـSFX والتوقيت، والتعديل على الشخصية فقط.",
-   "updated_at": "2026-12-16T05:45:19+03:00"
+   "last_output": "الفيديو جاهز: /downloads/lessonastragpt63.mp4 (٦.٧ ميغا، مرفق مع الإيفيدنس).",
+   "updated_at": "2026-12-16T06:45:57+03:00"
   },
   "quality": {
-   "state": "active",
-   "last_output": "في مستطيل بحواف مدوّرة ورا الشخصية: حدوده ≈ x 340–780، y 1010–1880، ورماديته L≈8.0 مقابل خلفية L≈10.7 (فرق 2.7 من 255)…",
-   "updated_at": "2026-12-16T05:52:21+03:00"
+   "state": "idle",
+   "last_output": "فحصت v6 (lessonremoveelementv6-4e1ac22d.mp4، 53.133 ثانية، 1080×1920، 30fps، 1594 فريم).",
+   "updated_at": "2026-12-16T06:08:48+03:00"
   },
   "direction": {
    "state": "idle",
@@ -37,9 +37,9 @@
    "updated_at": "2026-12-15T23:41:44+03:00"
   },
   "publishing": {
-   "state": "idle",
-   "last_output": "الطلب على خانة كلمة المرور بس — للـ Google hasanhicazi32 (YouTube Studio) على google.com.",
-   "updated_at": "2026-12-16T03:22:49+03:00"
+   "state": "active",
+   "last_output": "وصلني النص المعتمد ومحفوظ حرفياً بالـwake تبع الـ07:00 (نسخة TikTok/Facebook الكاملة، ونسخة X، ونسخة Threads).",
+   "updated_at": "2026-12-16T06:40:15+03:00"
   }
  }
 }
