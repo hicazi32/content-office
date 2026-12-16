@@ -630,7 +630,7 @@ async function pollLive() {
 }
 /* the publishing agent's status comes only from data/live.json, never from typed values */
 function effAgent(key, data) {
-  const base = (data.agents && data.agents[key]) || { state: 'idle' };
+  const base = (data.agents && data.agents[key]) || { state: 'none', last_output: 'لا وكيل مربوط بالطاولة', updated_at: null };
   if (key !== 'publishing') return base;
   const st = {};
   if (LIVE.state !== 'ok') return Object.assign(st, { state: 'unknown', last_output: null, updated_at: null, last_published: null, nolive: true });
@@ -680,13 +680,13 @@ function applyStatus(data) {
   const latest = Number.isFinite(newest)
     ? `آخر سجل ${scope}: ${formatHeaderTime.format(newest)}`
     : 'لا يوجد سجل مؤكّد';
-  const deskState = deskTimes.some(at => now - at > FRESH_MS) ? 'المكاتب: غير مؤكدة' : '';
+  const anyActive = Object.keys(AGENTS).some(k => effAgent(k, data).state === 'active'); const staleActive = Object.keys(AGENTS).some(k => isStaleActive(effAgent(k, data))); const deskState = !anyActive ? 'فاضي — ما في شغل هلأ' : (staleActive ? 'المكاتب: غير مؤكدة' : '');
   const platformState = !Number.isFinite(publishedAt) ? 'بيانات المنصات غير متوفرة' : '';
   window.__hasanSub = [latest, deskState, platformState].filter(Boolean).join(' · ');
   document.getElementById('hud-sub').textContent = window.__hasanSub;
   const lines = Object.entries(AGENTS).map(([key, a]) => {
     const st = effAgent(key, data);
-    return `<div class="feed-line" style="--fc:${a.color}"><span class="f-led"></span><span class="f-name">${a.name}</span><span class="f-out">${st.last_output || (key === 'publishing' ? NA : '—')}</span></div>`;
+    return `<div class="feed-line" style="--fc:${a.color}"><span class="f-led"></span><span class="f-name">${a.name}</span><span class="f-out">${st.last_output || (key === 'publishing' ? NA : (st.state === 'none' ? 'لا وكيل مربوط بالطاولة' : 'فاضي — ما في نتيجة مسجّلة'))}</span></div>`;
   });
   const odd = lines.length % 2 ? '<div class="feed-line"></div>' : '';
   document.getElementById('feed-track').innerHTML = lines.join('') + odd;
@@ -735,9 +735,9 @@ function openSheet(key) {
   pill.textContent = on ? '● يعمل الآن' : (st.nolive ? '◌ ' + NA : (stale ? '◌ بيانات قديمة' : '○ خامل'));
   pill.className = 'state-pill ' + (on ? 'on' : (stale ? 'stale' : 'off'));
   // privacy: the public page shows only the state of the work, never the task text
-  document.getElementById('sheet-task').textContent = st.nolive ? NA : (on ? 'شغّال' : (st.state === 'done' ? 'خلص' : 'واقف'));
-  document.getElementById('sheet-output').textContent = st.last_output || (key === 'publishing' ? NA : '—');
-  document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) + ' · ' + ageText(ageOf(st)) + (stale ? ' (الحالة المسجلة: نشط، لم تُحدَّث)' : '') : (key === 'publishing' ? NA : '—');
+  document.getElementById('sheet-task').textContent = st.nolive ? NA : (st.state === 'none' ? 'لا وكيل مربوط' : (on ? 'شغّال' : (st.state === 'done' ? 'خلص' : 'واقف')));
+  document.getElementById('sheet-output').textContent = st.last_output || (key === 'publishing' ? NA : (st.state === 'none' ? 'لا وكيل مربوط بالطاولة' : 'فاضي — ما في نتيجة مسجّلة'));
+  document.getElementById('sheet-updated').textContent = st.updated_at ? fmtTime(st.updated_at) + ' · ' + ageText(ageOf(st)) + (stale ? ' (الحالة المسجلة: نشط، لم تُحدَّث)' : '') : NA;
   const sch = st.scheduled;
   const rowS = document.getElementById('row-sched');
   if (sch && (sch.count != null || (sch.titles && sch.titles.length))) {
