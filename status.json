@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-18T00:03:16+03:00",
+ "updated_at": "2026-12-18T00:40:55+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -22,9 +22,9 @@
    "updated_at": "2026-12-17T22:26:54+03:00"
   },
   "montage": {
-   "state": "active",
-   "last_output": "مرفق v8jina.mp4 بعد تصحيح الزر.",
-   "updated_at": "2026-12-18T00:03:16+03:00"
+   "state": "idle",
+   "last_output": "الصوت رجع مزج، نفس القصّ ٨٩.٨٠٠ ثانية ونفس الصورة بالملّي: /downloads/v8jinasfx2.mp4",
+   "updated_at": "2026-12-18T00:40:55+03:00"
   },
   "quality": {
    "state": "idle",
