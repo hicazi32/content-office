@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-18T00:40:55+03:00",
+ "updated_at": "2026-12-18T01:15:32+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -23,8 +23,8 @@
   },
   "montage": {
    "state": "idle",
-   "last_output": "الصوت رجع مزج، نفس القصّ ٨٩.٨٠٠ ثانية ونفس الصورة بالملّي: /downloads/v8jinasfx2.mp4",
-   "updated_at": "2026-12-18T00:40:55+03:00"
+   "last_output": "لقيت الأصل الكبير، وما احتجت أطلع على حساباتو: /downloads/endcardv11.mp4 (٣.٦٠ ثانية، ١٠٨٠×١٩٢٠، مع الصوت).",
+   "updated_at": "2026-12-18T01:15:32+03:00"
   },
   "quality": {
    "state": "idle",
