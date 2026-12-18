@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-18T17:18:55+03:00",
+ "updated_at": "2026-12-18T18:21:27+03:00",
  "agents": {
   "trends": {
    "state": "idle",
@@ -23,8 +23,8 @@
   },
   "montage": {
    "state": "active",
-   "last_output": "v47 «Claude Tag في Slack» جاهز ومنشور بالحجمين.",
-   "updated_at": "2026-12-18T17:18:55+03:00"
+   "last_output": "v51 «OpenAI وقّفت الـfine-tuning» جاهز ومنشور بالحجمين.",
+   "updated_at": "2026-12-18T18:21:27+03:00"
   },
   "quality": {
    "state": "idle",
